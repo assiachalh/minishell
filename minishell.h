@@ -1,0 +1,101 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   minishell.h                                        :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: aschalh <aschalh@student.42.fr>            +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/06/12 20:23:44 by aschalh           #+#    #+#             */
+/*   Updated: 2025/06/13 11:29:04 by aschalh          ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#ifndef MINISHELL_H
+# define MINISHELL_H
+
+# include <limits.h>
+# include <readline/history.h>
+# include <readline/readline.h>
+# include <stdio.h>
+# include <stdlib.h>
+# include <unistd.h>
+
+extern int				g_exit_status;
+
+// Token types
+typedef enum s_type_token
+{
+	TOKEN_WORD,
+	TOKEN_PIPE,
+	TOKEN_REDI_IN,
+	TOKEN_REDI_OUT,
+	TOKEN_REDI_APPEND,
+	TOKEN_REDI_HEREDOC
+}						t_type_token;
+// Token structure - node in linked list
+typedef struct s_token
+{
+	t_type_token		type;
+	char				*value;
+	struct s_token		*next;
+}						t_token;
+
+// struct deyal command
+typedef struct s_command
+{
+	char				**args;
+	char				*input_file;
+	char				*output_file;
+	int					append_mode;
+	char				*heredoc_delim;
+	struct s_command	*next;
+}						t_command;
+// struct deyal pipe
+typedef struct s_pipeline
+{
+	t_command			*commands;
+	int					cmd_count;
+}						t_pipeline;
+
+// main.c
+int						withspace(char *line);
+void					free_tokens(t_token *head);
+
+// lexer.c
+t_token					*create_new_token(t_type_token type, char *value);
+t_token					*lexer(const char *input);
+char					*handle_quotes(const char *input, int *i, int *error);
+t_token					*mixed_word(const char *input, int *i, int *error);
+void					skip_spaces(const char *input, int *i);
+t_token					*get_next_token(const char *input, int *i, int *error);
+char					*get_next_part(const char *input, int *i, int *error);
+
+// utils
+char					*ft_substr(char const *s, unsigned int start,
+							size_t len);
+char					*ft_strdup(const char *s1);
+size_t					ft_strlen(const char *s);
+char					*ft_strjoin(char const *s1, char const *s2);
+int						ft_isalnum(int c);
+char					*ft_itoa(int n);
+char					*ft_strchr(const char *s, int c);
+int						ft_isspace(int c);
+int						ft_isalpha(int c);
+int						ft_strcmp(const char *s1, const char *s2);
+
+// for test
+void					print_tokens(t_token *head);
+
+// qoutes
+char					*ft_quotes(char *value_token);
+char					*remove_quotes(char *str);
+char					*token_quotes(char *value_token);
+
+// expand
+char					*var_value(const char *str, int *var_len);
+void					append_string(char *dest, int *j, const char *src);
+void					expand_dollar(const char *input, int *i, char *result,
+							int *j);
+char					*expand_variable(char *str, int mode);
+
+#endif
