@@ -9,7 +9,7 @@ void builtin_env(t_env_manager *mgr)
     {
         if (strchr(mgr->vars[i], '='))
         {
-            write(1, mgr->vars[i], strlen(mgr->vars[i]));
+            write(1, mgr->vars[i], ft_strlen(mgr->vars[i]));
             write(1, "\n", 1);
         }
         i++;

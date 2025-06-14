@@ -15,35 +15,11 @@ static int is_numeric(const char *str)
 
     while (str[i])
     {
-        if (!isdigit(str[i]))
+        if (!ft_isdigit(str[i]))
             return 0;
         i++;
     }
     return 1;
-}
-
-static long long ft_atoll(const char *str)
-{
-    long long result = 0;
-    int sign = 1;
-    int i = 0;
-
-    if (str[0] == '-')
-    {
-        sign = -1;
-        i++;
-    }
-    else if (str[0] == '+')
-    {
-        i++;
-    }
-
-    while (str[i])
-    {
-        result = result * 10 + (str[i] - '0');
-        i++;
-    }
-    return sign * result;
 }
 
 void builtin_exit(char **args)
@@ -68,7 +44,7 @@ void builtin_exit(char **args)
     }
     else
     {
-        exit_code = ft_atoll(args[1]);
+        exit_code = ft_atoi(args[1]);
 
         // Mimic bash behavior: exit code is modulo 256 (unsigned char)
         exit((unsigned char)exit_code);

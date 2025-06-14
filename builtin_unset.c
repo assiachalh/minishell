@@ -6,10 +6,10 @@ static void remove_var(t_env_manager *mgr, char *arg)
 	size_t	key_len;
 
 	j = 0;
-	key_len = strlen(arg);
+	key_len = ft_strlen(arg);
 	while (j < mgr->count)
 	{
-		if (strncmp(mgr->vars[j], arg, key_len) == 0 &&
+		if (ft_strncmp(mgr->vars[j], arg, key_len) == 0 &&
 			(mgr->vars[j][key_len] == '=' || mgr->vars[j][key_len] == '\0'))
 		{
 			free(mgr->vars[j]);
@@ -33,7 +33,7 @@ int	builtin_unset(char **args, t_env_manager *mgr)
 	i = 1;
 	while (args[i])
 	{
-		if (!is_valid_identifier(args[i]) || strchr(args[i], '='))
+		if (!is_valid_identifier(args[i]) || ft_strchr(args[i], '='))
 		{
 			write(2, "bash: unset: `", 15);
 			write(2, args[i], strlen(args[i]));

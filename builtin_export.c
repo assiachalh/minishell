@@ -3,7 +3,7 @@
 static int print_export_error(char *key)
 {
 	write(2, "minishell: export: `", 21);
-	write(2, key, strlen(key));
+	write(2, key, ft_strlen(key));
 	write(2, "': not a valid identifier\n", 27);
 	return (1);
 }
@@ -15,18 +15,18 @@ int export_with_value(char *arg, t_env_manager *mgr)
 	char	*value;
 	char	*full;
 
-	equal = strchr(arg, '=');
+	equal = ft_strchr(arg, '=');
 	*equal = '\0';
 	key = arg;
 	value = equal + 1;
 	if (!is_valid_identifier(key))
 		return (*equal = '=', print_export_error(key));
-	full = malloc(strlen(key) + strlen(value) + 2);
+	full = malloc(strlen(key) + ft_strlen(value) + 2);
 	if (!full)
 		return (*equal = '=', write(2, "minishell: export: malloc failed\n", 33), 1);
-	strcpy(full, key);
-	strcat(full, "=");
-	strcat(full, value);
+	ft_strcpy(full, key);
+	ft_strcat(full, "=");
+	ft_strcat(full, value);
 	*equal = '=';
 	if (!add_or_update_var(mgr, full))
 		return (free(full), 1);
@@ -38,11 +38,11 @@ int export_only_key(char *arg, t_env_manager *mgr)
     if (!is_valid_identifier(arg))
     {
         write(2, "minishell: export: `", 21);
-        write(2, arg, strlen(arg));
+        write(2, arg, ft_strlen(arg));
         write(2, "': not a valid identifier\n", 27);
         return (1);
     }
-    char *copy = strdup(arg);
+    char *copy = ft_strdup(arg);
     if (!copy || !add_or_update_var(mgr, copy))
     {
         free(copy);
@@ -63,7 +63,7 @@ int builtin_export(char **args, t_env_manager *mgr)
     }
     while (args[i])
     {
-        if (strchr(args[i], '='))
+        if (ft_strchr(args[i], '='))
             export_with_value(args[i], mgr);
         else
             export_only_key(args[i], mgr);

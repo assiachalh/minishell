@@ -12,7 +12,9 @@ libft_1.c \
 libft_2.c \
 libft_3.c \
 handle_builtin.c \
-environment.c \
+env_manager.c \
+env_manager_2.c \
+env_manager_3.c \
 
 OBJ = $(SRC:.c=.o)
 CC = cc

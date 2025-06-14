@@ -7,7 +7,7 @@ static char *get_home_path(t_env_manager *mgr)
     i = 0;
     while (mgr->vars[i])
     {
-        if (strncmp(mgr->vars[i], "HOME=", 5) == 0)
+        if (ft_strncmp(mgr->vars[i], "HOME=", 5) == 0)
             return mgr->vars[i] + 5;
         i++;
     }
@@ -28,9 +28,7 @@ void builtin_cd(char **args, t_env_manager *mgr)
         }
     }
     else
-    {
         path = args[1];
-    }
     if (chdir(path) != 0)
     {
         perror("cd");

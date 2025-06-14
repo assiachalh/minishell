@@ -70,6 +70,7 @@ char	**ft_split(const char *s, char c);
 ssize_t	ft_atoi(const char *str);
 void	*ft_memset(void *b, int c, size_t len);
 void	*ft_calloc(size_t count, size_t size);
+int	ft_strncmp(const char *s1, const char *s2, size_t n);
 int	ft_isdigit(int c);
 char	*ft_strchr(const char *s, int c);
 char	*ft_strdup(const char *s1);
@@ -84,5 +85,9 @@ int is_valid_identifier(const char *str);
 void bubble_sort(char **arr, int size);
 int	export_with_value(char *arg, t_env_manager *mgr);
 int	export_only_key(char *arg, t_env_manager *mgr);
+char *ft_strcpy(char *dest, const char *src);
+void free_partial_vars(char **vars, int count);
+int add_var(t_env_manager *mgr, char *var);
+
 
 #endif
