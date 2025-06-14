@@ -6,6 +6,7 @@
 # include <unistd.h>
 # include <string.h>
 # include <errno.h>
+# include <limits.h>
 # include <ctype.h>
 #include <readline/history.h>
 #include <readline/readline.h>

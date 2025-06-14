@@ -17,6 +17,8 @@ void handle_builtin(char **args, t_env_manager *mgr)
         builtin_export(args, mgr);
     else if (ft_strcmp(args[0], "unset") == 0)
         builtin_unset(args, mgr);
+    else if (ft_strcmp(args[0], "exit") == 0)
+        builtin_exit(args);
     else
         write(2, "command not found\n", 19);
 }
