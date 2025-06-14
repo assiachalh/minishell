@@ -2,8 +2,9 @@
 
 static int	is_valid_numeric(const char *str)
 {
-	int i = 0;
+	int i;
 
+    i = 0;
 	if (!str || !str[0])
 		return (0);
 	if (str[0] == '+' || str[0] == '-')

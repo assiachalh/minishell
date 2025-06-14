@@ -7,7 +7,7 @@ int add_var(t_env_manager *mgr, char *var)
 
     new_vars = malloc(sizeof(char *) * (mgr->count + 2));
     if (!new_vars)
-        return 0;
+        return (0);
     j = 0;
     while (j < mgr->count)
     {

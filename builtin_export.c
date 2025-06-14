@@ -23,7 +23,7 @@ int export_with_value(char *arg, t_env_manager *mgr)
 		return (*equal = '=', print_export_error(key));
 	full = malloc(strlen(key) + ft_strlen(value) + 2);
 	if (!full)
-		return (*equal = '=', write(2, "minishell: export: malloc failed\n", 33), 1);
+		return (0);
 	ft_strcpy(full, key);
 	ft_strcat(full, "=");
 	ft_strcat(full, value);
