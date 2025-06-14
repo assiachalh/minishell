@@ -1,0 +1,17 @@
+# include "minishell.h"
+
+void builtin_env(t_env_manager *mgr)
+{
+    int i;
+
+    i = 0;
+    while (mgr->vars[i])
+    {
+        if (strchr(mgr->vars[i], '='))
+        {
+            write(1, mgr->vars[i], strlen(mgr->vars[i]));
+            write(1, "\n", 1);
+        }
+        i++;
+    }
+}

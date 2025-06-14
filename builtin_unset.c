@@ -1,0 +1,47 @@
+#include "minishell.h"
+
+static void remove_var(t_env_manager *mgr, char *arg)
+{
+	int		j;
+	size_t	key_len;
+
+	j = 0;
+	key_len = strlen(arg);
+	while (j < mgr->count)
+	{
+		if (strncmp(mgr->vars[j], arg, key_len) == 0 &&
+			(mgr->vars[j][key_len] == '=' || mgr->vars[j][key_len] == '\0'))
+		{
+			free(mgr->vars[j]);
+			while (j < mgr->count - 1)
+			{
+				mgr->vars[j] = mgr->vars[j + 1];
+				j++;
+			}
+			mgr->vars[mgr->count - 1] = NULL;
+			mgr->count--;
+			return ;
+		}
+		j++;
+	}
+}
+
+int	builtin_unset(char **args, t_env_manager *mgr)
+{
+	int	i;
+
+	i = 1;
+	while (args[i])
+	{
+		if (!is_valid_identifier(args[i]) || strchr(args[i], '='))
+		{
+			write(2, "bash: unset: `", 15);
+			write(2, args[i], strlen(args[i]));
+			write(2, "': not a valid identifier\n", 27);
+		}
+		else
+			remove_var(mgr, args[i]);
+		i++;
+	}
+	return (0);
+}
