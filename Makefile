@@ -23,6 +23,8 @@ SRCS = \
 	parsing/handle_quotes_lexer.c\
 	parsing/mixed_word_lexer.c\
 	parsing/expand_dollar.c\
+	parsing/heredoc.c\
+	parsing/builtins.c\
 	utils/ft_isalnum.c \
 	utils/ft_strdup.c \
 	utils/ft_strjoin.c \

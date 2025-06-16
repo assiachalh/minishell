@@ -37,8 +37,21 @@ typedef struct s_token
 {
 	t_type_token		type;
 	char				*value;
+	int					was_quoted;
 	struct s_token		*next;
 }						t_token;
+//structure type builtins
+typedef enum s_builtins_type
+{
+    NOT_BUILTIN,
+    BUILTIN_ECHO,
+    BUILTIN_CD,
+    BUILTIN_PWD,
+    BUILTIN_EXPORT,
+    BUILTIN_UNSET,
+    BUILTIN_ENV,
+    BUILTIN_EXIT
+}t_builtins_type;
 
 // struct deyal command
 typedef struct s_command
@@ -48,6 +61,10 @@ typedef struct s_command
 	char				*output_file;
 	int					append_mode;
 	char				*heredoc_delim;
+	int					is_builtin;
+	int					has_heredoc;
+	int					heredoc_quoted;
+	t_builtins_type 	builtin_type;
 	struct s_command	*next;
 }						t_command;
 // struct deyal pipe
@@ -97,5 +114,12 @@ void					append_string(char *dest, int *j, const char *src);
 void					expand_dollar(const char *input, int *i, char *result,
 							int *j);
 char					*expand_variable(char *str, int mode);
+
+//heredoc
+void parse_heredoc(t_token *tokens, t_command *cmd);
+
+//bultins
+t_builtins_type builtins_type(char *cmd);
+void parse_builitins(t_command *cmd);
 
 #endif
