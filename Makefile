@@ -25,6 +25,7 @@ SRCS = \
 	parsing/expand_dollar.c\
 	parsing/heredoc.c\
 	parsing/builtins.c\
+	parsing/command.c\
 	utils/ft_isalnum.c \
 	utils/ft_strdup.c \
 	utils/ft_strjoin.c \

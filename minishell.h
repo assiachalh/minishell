@@ -122,4 +122,13 @@ void parse_heredoc(t_token *tokens, t_command *cmd);
 t_builtins_type builtins_type(char *cmd);
 void parse_builitins(t_command *cmd);
 
+//command
+t_command *create_empty_cmd(void);
+int count_tokens(char **tokens);
+void copy_args(t_command *cmd, char **tokens);
+
+//redirection
+
+//pipeline
+
 #endif

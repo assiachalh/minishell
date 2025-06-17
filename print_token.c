@@ -12,7 +12,7 @@ void	print_tokens(t_token *head)
 	printf("******* TOKENS **********\n");
 	while (current)
 	{
-		printf("Token %d --> %s == [%s]\n", i, type_names[current->type],
+		printf("Token %d --> %s == %s\n", i, type_names[current->type],
 			current->value);
 		current = current->next;
 		i++;
