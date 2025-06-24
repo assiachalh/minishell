@@ -12,7 +12,7 @@
 
 NAME    = minishell
 CC      = cc
-CFLAGS  = -Wall -Wextra -Werror -I.
+CFLAGS  = -Wall -Wextra -Werror -I. -fsanitize=address
 RM      = rm -f
 SRCS = \
 	main.c \

@@ -99,6 +99,7 @@ char					*ft_strchr(const char *s, int c);
 int						ft_isspace(int c);
 int						ft_isalpha(int c);
 int						ft_strcmp(const char *s1, const char *s2);
+int						ft_strncmp(const char *s1, const char *s2, size_t n);
 
 // for test
 void					print_tokens(t_token *head);
@@ -128,6 +129,10 @@ int count_tokens(char **tokens);
 void copy_args(t_command *cmd, char **tokens);
 
 //redirection
+int redirection(char *token);
+void	handle_redirection(t_command *cmd, char **tokens);
+int count_just_args(char **tokens);
+void copy_args_skip_redir(t_command *cmd, char **tokens);
 
 //pipeline
 

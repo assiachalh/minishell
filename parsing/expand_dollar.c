@@ -23,13 +23,6 @@ static void	expand_special_var(const char *input, int *i, char *result, int *j)
 		free(str);
 		(*i)++;
 	}
-	else if (input[*i] == '$')
-	{
-		str = ft_itoa(getpid());
-		append_string(result, j, str);
-		free(str);
-		(*i)++;
-	}
 }
 
 void	expand_dollar(const char *input, int *i, char *result, int *j)
