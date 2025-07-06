@@ -12,25 +12,23 @@
 
 #include "minishell.h"
 
-int		g_exit_status = 0;
+int g_exit_status = 0;
 
-int	withspace(char *line)
+int withspace(char *line)
 {
-	int	i;
-
-	i = 0;
+	int i = 0;
 	while (line[i])
 	{
-		if (line[i] != '\n' && line[i] != ' ' && line[i] != '\t')
-			return (0);
+		if (!ft_isspace(line[i]))
+			return 0;
 		i++;
 	}
-	return (1);
+	return 1;
 }
 
-void	free_tokens(t_token *head)
+void free_tokens(t_token *head)
 {
-	t_token	*temp;
+	t_token *temp;
 
 	while (head)
 	{
@@ -41,33 +39,54 @@ void	free_tokens(t_token *head)
 	}
 }
 
-int	main(void)
+int main(void)
 {
-	char	*line;
-	t_token	*tokens;
+    char        *line;
+    t_pipeline  *pipeline;
+    t_token     *tokens;
 
-	while (1)
-	{
-		line = readline("minishell$ ");
-		if (!line)
-		{
-			write(1, "exit\n", 5);
-			exit(0);
-		}
-		if (*line == '\0' || withspace(line))
-		{
-			free(line);
-			continue ;
-		}
-		add_history(line);
-		tokens = lexer(line);
-		if (!tokens)
-		{
-			free(line);
-			continue ;
-		}
-		print_tokens(tokens);
-		free_tokens(tokens);
-		free(line);
-	}
+    while (1)
+    {
+        line = readline("minishell$ ");
+        if (!line)
+        {
+            write(1, "exit\n", 5);
+            exit(0);
+        }
+        if (*line == '\0' || withspace(line))
+        {
+            free(line);
+            continue;
+        }
+        add_history(line);
+        tokens = lexer(line);
+        if (!tokens)
+        {
+            free(line);
+            continue;
+        }
+        if (check_syntax_error(tokens))
+        {
+            free_tokens(tokens);
+            write(2, "minishell: syntax error\n", 24);
+            free(line);
+            continue;
+        }
+        free_tokens(tokens);
+        pipeline = parse_pipe_complete(line);
+        if (!pipeline)
+        {
+            write(2, "minishell: parse error\n", 23);
+            free(line);
+            continue;
+        }
+        t_command *current = pipeline->commands;
+        while (current)
+        {
+            print_args(current);
+            current = current->next;
+        }
+        free_pipeline(pipeline);
+        free(line);
+    }
 }

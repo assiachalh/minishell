@@ -19,7 +19,7 @@ t_builtins_type builtins_type(char *cmd)
     return NOT_BUILTIN;
 }
 
-void parse_builitins(t_command *cmd)
+void parse_builtins(t_command *cmd)
 {
     if (cmd->args && cmd->args[0])
     {
@@ -27,3 +27,4 @@ void parse_builitins(t_command *cmd)
         cmd->is_builtin = (cmd->builtin_type != NOT_BUILTIN);
     }
 }
+// correct

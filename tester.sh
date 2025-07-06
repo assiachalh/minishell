@@ -63,3 +63,82 @@ echo "🧪 Testing unclosed quotes (should show error):"
 run_test "echo 'unclosed"
 run_test 'echo "also unclosed"'
 
+
+
+
+
+
+
+
+
+
+
+
+
+aschalh@DESKTOP-M60MALR:/mnt/c/Users/Assia chalh/OneDrive/Bureau/minishell$ ./minishell
+minishell$ echo "assia
+error : unclosed quote
+minishell$ echo "hello world"
+******* TOKENS **********
+Token 1 --> WORD == echo
+Token 2 --> WORD == hello world
+***************
+minishell$ echo 'hello     $USER'
+******* TOKENS **********
+Token 1 --> WORD == echo
+Token 2 --> WORD == hello     $USER
+***************
+minishell$ echo hello$USER'goodbye'"done"
+******* TOKENS **********
+Token 1 --> WORD == echo
+Token 2 --> WORD == helloaschalhgoodbyedone
+***************
+minishell$ cat << EOF | grep "word" > file.txt
+******* TOKENS **********
+Token 1 --> WORD == cat
+Token 2 --> REDI_HEREDOC == <<
+Token 3 --> WORD == EOF
+Token 4 --> PIPE == |
+Token 5 --> WORD == grep
+Token 6 --> WORD == word
+Token 7 --> REDI_OUT == >
+Token 8 --> WORD == file.txt
+***************
+minishell$
+
+aschalh@DESKTOP-M60MALR:/mnt/c/Users/Assia chalh/OneDrive/Bureau/minishell$ ./minishell
+minishell$ echo "assia
+error : unclosed quote
+minishell$ echo "$USER"
+******* TOKENS **********  
+Token 1 --> WORD == echo   
+Token 2 --> WORD == aschalh
+***************
+minishell$ echo 'assia
+error : unclosed quote
+minishell$ echo 'assia'
+******* TOKENS **********
+Token 1 --> WORD == echo
+Token 2 --> WORD == assia
+***************
+minishell$ echo '$USER'
+******* TOKENS **********
+Token 1 --> WORD == echo
+Token 2 --> WORD == $USER
+***************
+minishell$ echo "$USER"
+******* TOKENS **********
+Token 1 --> WORD == echo
+Token 2 --> WORD == aschalh
+***************
+minishell$ assia $USER
+******* TOKENS **********
+Token 1 --> WORD == assia
+Token 2 --> WORD == aschalh
+***************
+minishell$ echo "assia"
+******* TOKENS **********
+Token 1 --> WORD == echo
+Token 2 --> WORD == assia
+***************
+minishell$

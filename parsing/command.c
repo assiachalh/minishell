@@ -19,6 +19,7 @@ t_command *create_empty_cmd(void)
     cmd->next = NULL;
     return (cmd);
 }
+
 int count_tokens(char **tokens)
 {
     int count;
@@ -28,7 +29,8 @@ int count_tokens(char **tokens)
         count++;
     return (count);
 }
-void copy_args(t_command *cmd, char **tokens)
+
+int copy_args(t_command *cmd, char **tokens)
 {
     int count;
     int i;
@@ -37,11 +39,23 @@ void copy_args(t_command *cmd, char **tokens)
     count = count_tokens(tokens);
     cmd->args = malloc(sizeof(char *) * (count + 1));
     if (!cmd->args)
-        return;
-    while (i < count)
     {
-        cmd->args[i] = ft_strdup(tokens[i]);
-        i++;
+        return (0);
     }
+  	while (i < count)
+	{
+		cmd->args[i] = ft_strdup(tokens[i]);
+		if (!cmd->args[i])
+		{
+			while (i-- > 0) // hadi badltha
+				free(cmd->args[i]);
+			free(cmd->args);
+			cmd->args = NULL;
+			return (0);
+		}
+		i++;
+	}
     cmd->args[count] = NULL;
+    return (1);
 }
+//correct

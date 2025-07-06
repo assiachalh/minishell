@@ -12,11 +12,12 @@
 
 NAME    = minishell
 CC      = cc
-CFLAGS  = -Wall -Wextra -Werror -I. -fsanitize=address
+CFLAGS  = -Wall -Wextra -Werror -I. #-fsanitize=address
 RM      = rm -f
 SRCS = \
 	main.c \
 	print_token.c \
+	print_args.c\
 	parsing/lexer.c \
 	parsing/handle_quotes.c \
 	parsing/expander.c \
@@ -26,6 +27,10 @@ SRCS = \
 	parsing/heredoc.c\
 	parsing/builtins.c\
 	parsing/command.c\
+	parsing/redirection.c\
+	parsing/pipeline.c\
+	parsing/syntax_error.c\
+	parsing/main_parsing.c\
 	utils/ft_isalnum.c \
 	utils/ft_strdup.c \
 	utils/ft_strjoin.c \
@@ -48,4 +53,3 @@ fclean: clean
 re: fclean all
 
 .PHONY: all clean fclean re
-

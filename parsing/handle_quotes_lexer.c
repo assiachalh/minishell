@@ -15,61 +15,47 @@
 
 #include "minishell.h"
 
-static int	find_end_quote(const char *input, int *i, char quote, int *error)
+static int find_end_quote(const char *input, int *i, char quote, int *error)
 {
-	int	len;
+	int len = 0;
 
-	len = 0;
 	while (input[*i] && input[*i] != quote)
 	{
-		if (input[*i] == '\\' && input[*i + 1] == quote)
-		{
-			(*i) += 2;
-			len += 2;
-		}
-		else
-		{
-			(*i)++;
-			len++;
-		}
+		(*i)++;
+		len++;
 	}
 	if (!input[*i])
 	{
 		*error = 1;
-		printf("error : unclosed quote\n");
-		return (-1);
+		write(2, "error : unclosed quote\n", 24);
+		return -1;
 	}
-	return (len);
+	return len;
 }
 
-static char	*extract_quoted_string(const char *input, int start, int len)
+static char *extract_quoted_string(const char *input, int start, int len)
 {
-	char	*raw;
-
 	if (len == 0)
-		return (ft_strdup(""));
-	raw = ft_substr(input, start, len);
-	return (raw);
+		return ft_strdup("");
+	return ft_substr(input, start, len);
 }
 
-char	*handle_quotes(const char *input, int *i, int *error)
+char *handle_quotes(const char *input, int *i, int *error)
 {
-	char	quote;
-	int		start;
-	int		len;
-	char	*raw;
-	char	*expand;
+	char quote = input[*i];
+	int start = ++(*i);
+	int len = find_end_quote(input, i, quote, error);
+	char *raw;
+	char *expand;
 
-	quote = input[*i];
-	start = ++(*i);
-	len = find_end_quote(input, i, quote, error);
 	if (len == -1)
-		return (NULL);
+		return NULL;
 	(*i)++;
 	raw = extract_quoted_string(input, start, len);
 	if (!raw)
-		return (NULL);
+		return NULL;
 	expand = expand_variable(raw, quote == '\'');
 	free(raw);
-	return (expand);
+	return expand;
 }
+// correct    ba9i khassni n3awd n9ad fih
