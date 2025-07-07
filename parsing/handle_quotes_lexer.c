@@ -18,7 +18,6 @@
 static int find_end_quote(const char *input, int *i, char quote, int *error)
 {
 	int len = 0;
-
 	while (input[*i] && input[*i] != quote)
 	{
 		(*i)++;
@@ -35,7 +34,7 @@ static int find_end_quote(const char *input, int *i, char quote, int *error)
 
 static char *extract_quoted_string(const char *input, int start, int len)
 {
-	if (len == 0)
+	if (len <= 0)
 		return ft_strdup("");
 	return ft_substr(input, start, len);
 }
@@ -44,18 +43,25 @@ char *handle_quotes(const char *input, int *i, int *error)
 {
 	char quote = input[*i];
 	int start = ++(*i);
-	int len = find_end_quote(input, i, quote, error);
 	char *raw;
-	char *expand;
-
+	int len = find_end_quote(input, i, quote, error);
+	 if (!input || !i || !error)
+        return NULL;
 	if (len == -1)
 		return NULL;
-	(*i)++;
+	quote = input[*i];
+    if (quote != '"' && quote != '\'')
+	{
+        return NULL;
+	} 
 	raw = extract_quoted_string(input, start, len);
 	if (!raw)
+	{
 		return NULL;
-	expand = expand_variable(raw, quote == '\'');
+	}
+	(*i)++; // skip closing quote
+	char *expanded = expand_variable(raw, quote == '\'');
 	free(raw);
-	return expand;
+	return expanded;
 }
 // correct    ba9i khassni n3awd n9ad fih

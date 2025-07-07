@@ -1,4 +1,4 @@
-#include "minishell.h"
+/*#include "minishell.h"
 
 char *remove_quotes(char *str)
 {
@@ -30,4 +30,4 @@ char *ft_quotes(char *value_token)
 	else
 		result = expand_variable(value_token, 0); // No quotes
 	return result;
-}
+}*/

@@ -18,18 +18,17 @@
 static char *handle_non_quoted_part(const char *input, int *i, int *error)
 {
 	int start = *i;
-	int len;
-	char *raw_part;
-	char *expanded;
-
 	while (input[*i] && !ft_strchr(" \t\n|<>\"\'", input[*i]))
 		(*i)++;
-	len = *i - start;
-	raw_part = ft_substr(input, start, len);
-	if (!raw_part)
-		return (*error = 1, NULL);
-	expanded = expand_variable(raw_part, 0);
-	free(raw_part);
+	int len = *i - start;
+	char *raw = ft_substr(input, start, len);
+	if (!raw)
+	{
+		*error = 1;
+		return NULL;
+	}
+	char *expanded = expand_variable(raw, 0);
+	free(raw);
 	return expanded;
 }
 
@@ -49,16 +48,19 @@ t_token *mixed_word(const char *input, int *i, int *error)
 	while (input[*i] && !ft_strchr(" \t\n|<>", input[*i]))
 	{
 		char *part = get_next_part(input, i, error);
-		char *tmp;
-
 		if (!part || *error)
 			return (free(word), NULL);
-		tmp = ft_strjoin(word, part);
+		char *tmp = ft_strjoin(word, part);
 		free(word);
 		free(part);
 		if (!tmp)
 			return (*error = 1, NULL);
 		word = tmp;
+	}
+	if (word[0] == '\0')
+	{
+		free(word);
+		return NULL;
 	}
 	return create_new_token(TOKEN_WORD, word);
 }

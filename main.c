@@ -76,7 +76,6 @@ int main(void)
         pipeline = parse_pipe_complete(line);
         if (!pipeline)
         {
-            write(2, "minishell: parse error\n", 23);
             free(line);
             continue;
         }
