@@ -8,13 +8,13 @@ static char *get_home_path(t_env_manager *mgr)
     while (mgr->vars[i])
     {
         if (ft_strncmp(mgr->vars[i], "HOME=", 5) == 0)
-            return mgr->vars[i] + 5;
+            return (mgr->vars[i] + 5);
         i++;
     }
-    return NULL;
+    return (NULL);
 }
 
-void builtin_cd(char **args, t_env_manager *mgr)
+int builtin_cd(char **args, t_env_manager *mgr)
 {
     char *path;
 
@@ -24,15 +24,20 @@ void builtin_cd(char **args, t_env_manager *mgr)
         if (!path)
         {
             write(2, "cd: HOME not set\n", 17);
-            return;
+            g_exit_status = 1;
+            return (1);
         }
     }
     else
         path = args[1];
+
     if (chdir(path) != 0)
     {
         perror("cd");
-        return;
+        g_exit_status = 1;
+        return (1);
     }
+    g_exit_status = 0;
+    return (0);
 }
 

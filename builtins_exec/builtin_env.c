@@ -1,6 +1,6 @@
 # include "minishell.h"
 
-void builtin_env(t_env_manager *mgr)
+int builtin_env(t_env_manager *mgr)
 {
     int i;
 
@@ -14,4 +14,6 @@ void builtin_env(t_env_manager *mgr)
         }
         i++;
     }
+    g_exit_status = 0;
+    return (0);
 }

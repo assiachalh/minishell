@@ -4,7 +4,6 @@ void handle_builtin(char **args, t_env_manager *mgr)
 {
     if (!mgr || !args || !args[0])
         return;
-
     if (ft_strcmp(args[0], "cd") == 0)
         builtin_cd(args, mgr);
     else if (ft_strcmp(args[0], "echo") == 0)

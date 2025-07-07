@@ -6,17 +6,17 @@ int n_flag(char *arg)
 
     j = 1;
     if (arg[0] != '-' || !arg[1])
-        return 0;
+        return (0);
     while (arg[j])
     {
         if (arg[j] != 'n')
-            return 0;
+            return (0);
         j++;
     }
     return (j > 1);
 }
 
-void builtin_echo(char **args)
+int builtin_echo(char **args)
 {
     int i;
     int new_line;
@@ -37,4 +37,7 @@ void builtin_echo(char **args)
     }
     if (new_line)
         write(1, "\n", 1);
+    g_exit_status = 0;
+    return (0);
 }
+

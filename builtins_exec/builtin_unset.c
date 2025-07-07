@@ -43,5 +43,6 @@ int	builtin_unset(char **args, t_env_manager *mgr)
 			remove_var(mgr, args[i]);
 		i++;
 	}
+	g_exit_status = 0;
 	return (0);
 }

@@ -1,20 +1,51 @@
 NAME = minishell
 SRC = main.c \
-builtin_cd.c \
-builtin_echo.c \
-builtin_pwd.c \
-builtin_env.c \
-builtin_exit.c \
-builtin_export.c \
-builtin_unset.c \
-free.c \
-libft_1.c \
-libft_2.c \
-libft_3.c \
-handle_builtin.c \
-env_manager.c \
-env_manager_2.c \
-env_manager_3.c \
+builtins_exec/builtin_cd.c \
+builtins_exec/builtin_echo.c \
+builtins_exec/builtin_pwd.c \
+builtins_exec/builtin_env.c \
+builtins_exec/builtin_exit.c \
+builtins_exec/builtin_export.c \
+builtins_exec/builtin_unset.c \
+builtins_exec/free.c \
+builtins_exec/handle_builtin.c \
+builtins_exec/env_manager.c \
+builtins_exec/env_manager_2.c \
+builtins_exec/env_manager_3.c \
+builtins_exec/builtin_exit_helpers.c \
+parsing/lexer.c \
+parsing/handle_quotes.c \
+parsing/expander.c \
+parsing/handle_quotes_lexer.c \
+parsing/mixed_word_lexer.c \
+parsing/expand_dollar.c \
+parsing/heredoc.c \
+parsing/builtins.c \
+parsing/command.c \
+parsing/main_parsing.c \
+utils/ft_strjoin.c \
+utils/ft_substr.c \
+utils/ft_itoa.c \
+utils/ft_isalnum.c \
+utils/ft_isalpha.c \
+utils/ft_atoi.c \
+utils/ft_isdigit.c \
+utils/ft_strcat.c \
+utils/ft_strchr.c \
+utils/ft_strcmp.c \
+utils/ft_strcpy.c \
+utils/ft_strdup.c \
+utils/ft_strlen.c \
+utils/ft_strncmp.c \
+utils/ft_isspace.c \
+execution/execute.c \
+execution/pipeline_helpers.c \
+execution/pipeline.c \
+execution/redirections.c \
+execution/heredoc_helpers.c \
+execution/heredoc.c \
+execution/signals \
+
 
 OBJ = $(SRC:.c=.o)
 CC = cc

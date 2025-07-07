@@ -1,48 +1,80 @@
-# include "minishell.h" 
+#include "minishell.h"
 
-int    withspace(char *line)
+int g_exit_status = 0;
+
+int withspace(char *line)
 {
-    int    i;
-
-    i = 0;
-    while (line[i]) 
-    {
-        if (line[i] != '\n' && line[i] != ' ' && line[i] != '\t')
-            return (0);
-        i++;
-    }
-    return (1);
+	int i = 0;
+	while (line[i])
+	{
+		if (!ft_isspace(line[i]))
+			return 0;
+		i++;
+	}
+	return 1;
 }
 
-int    main(int argc, char **args, char **envp)
+void free_tokens(t_token *head)
 {
-    char    *line;
-    t_env_manager *env_mgr;
+	t_token *temp;
 
-    (void)argc;
-    env_mgr = create_env_manager();
-    init_env_from_environ(env_mgr, envp);
+	while (head)
+	{
+		temp = head;
+		head = head->next;
+		free(temp->value);
+		free(temp);
+	}
+}
 
-    while (1) // shell loop
-    {
-        line = readline("minishell$ ");
-        if (!line) // Ctrl+D pressed
-        {
-            write(1, "exit\n", 5);
-            free_env_manager(env_mgr);
-            exit(0);
-        }
-        if (line == NULL || withspace(line))
-        {
-            free(line);
-            continue;
-        }
-        add_history(line);
-        args = ft_split(line, ' ');
-        handle_builtin(args, env_mgr); // pass env_mgr pointer here
-        free_split(args);
-        free(line);
-    }
-    free_env_manager(env_mgr);
-    return 0;
+int main(void)
+{
+	char		*line;
+	t_token		*tokens;
+	t_pipeline	*pipeline;
+	t_env_manager *mgr = init_env_manager(); // or use your existing one
+
+	while (1)
+	{
+		line = readline("minishell$ ");
+		if (!line)
+		{
+			write(1, "exit\n", 5);
+			exit(0);
+		}
+		if (*line == '\0' || withspace(line))
+		{
+			free(line);
+			continue;
+		}
+		add_history(line);
+
+		tokens = lexer(line);
+		if (!tokens)
+		{
+			free(line);
+			continue;
+		}
+		if (check_syntax_error(tokens))
+		{
+			free_tokens(tokens);
+			write(2, "minishell: syntax error\n", 24);
+			free(line);
+			continue;
+		}
+		free_tokens(tokens);
+
+		pipeline = parse_pipe_complete(line);
+		if (!pipeline)
+		{
+			free(line);
+			continue;
+		}
+
+		// ✅ Now calling the correct execute_pipeline function
+		execute_pipeline(pipeline->commands, mgr);
+
+		free_pipeline(pipeline);
+		free(line);
+	}
 }
