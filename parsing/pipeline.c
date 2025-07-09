@@ -18,13 +18,15 @@ void free_cmd(t_command *cmd)
 		return;
 	if (cmd->args)
 	{
-		for (i = 0; cmd->args[i]; i++)
+		i = 0;
+		while (cmd->args[i])
+		{
 			free(cmd->args[i]);
+			i++;
+		}
 		free(cmd->args);
 	}
-	free(cmd->input_file);
-	free(cmd->output_file);
-	free(cmd->heredoc_delim);
+	free_redirections(cmd->redirections);
 	free(cmd);
 }
 
@@ -95,6 +97,10 @@ static char **split_pipes_loop(const char *input, char **segments)
 	int i = 0, start = 0, seg_index = 0;
 	char quote = 0;
 
+	if (!input || ft_strisspace(input))
+	{
+		return NULL;
+	}
 	while (input[i])
 	{
 		if (!quote && (input[i] == '"' || input[i] == '\''))
@@ -111,9 +117,10 @@ static char **split_pipes_loop(const char *input, char **segments)
 			}
 			seg_index++;
 			i++;
-			while (input[i] == ' ')
+			while (input[i] && input[i] == ' ')
 				i++;
 			start = i;
+			i--;
 			continue;
 		}
 		i++;
@@ -173,10 +180,9 @@ t_pipeline *parse_pipe_complete(char *input)
 			return (NULL);
 		}
 		add_cmd_to_pipe(pipe, cmd);
-		free(segments[i]);
 		i++;
 	}
-	free(segments);
+	free_segments(segments, pipe_count);
 	if (pipe->cmd_count == 0)
 	{
 		free_pipeline(pipe);
@@ -184,4 +190,4 @@ t_pipeline *parse_pipe_complete(char *input)
 	}
 	return pipe;
 }
-//correct
+// correct

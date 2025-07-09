@@ -17,7 +17,7 @@ char **token_to_string_array(t_token *tokens)
     t_token *tmp = tokens;
     char **result;
     int i = 0;
-    
+
     while (tmp)
     {
         count++;
@@ -50,7 +50,7 @@ t_command *parse_complete_cmd(char *segment)
     t_command *cmd;
     t_token *tokens;
     char **string_tokens;
-    
+
     cmd = create_empty_cmd();
     if (!cmd)
         return (NULL);

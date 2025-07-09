@@ -64,4 +64,4 @@ t_token *mixed_word(const char *input, int *i, int *error)
 	}
 	return create_new_token(TOKEN_WORD, word);
 }
-// correct   walkin ba9i khasni n3awd n9ado 
+// correct 2

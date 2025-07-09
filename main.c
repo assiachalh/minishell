@@ -16,34 +16,34 @@ int g_exit_status = 0;
 
 int withspace(char *line)
 {
-	int i = 0;
-	while (line[i])
-	{
-		if (!ft_isspace(line[i]))
-			return 0;
-		i++;
-	}
-	return 1;
+    int i = 0;
+    while (line[i])
+    {
+        if (!ft_isspace(line[i]))
+            return 0;
+        i++;
+    }
+    return 1;
 }
 
 void free_tokens(t_token *head)
 {
-	t_token *temp;
+    t_token *temp;
 
-	while (head)
-	{
-		temp = head;
-		head = head->next;
-		free(temp->value);
-		free(temp);
-	}
+    while (head)
+    {
+        temp = head;
+        head = head->next;
+        free(temp->value);
+        free(temp);
+    }
 }
 
 int main(void)
 {
-    char        *line;
-    t_pipeline  *pipeline;
-    t_token     *tokens;
+    char *line;
+    t_pipeline *pipeline;
+    t_token *tokens;
 
     while (1)
     {
@@ -79,12 +79,13 @@ int main(void)
             free(line);
             continue;
         }
-        t_command *current = pipeline->commands;
+        debugger(pipeline->commands);
+        /*t_command *current = pipeline->commands;
         while (current)
         {
-            print_args(current);
+            debugger(current);
             current = current->next;
-        }
+        }*/
         free_pipeline(pipeline);
         free(line);
     }

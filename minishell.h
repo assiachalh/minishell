@@ -19,6 +19,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <stdbool.h>
 
 extern int g_exit_status;
 
@@ -40,6 +41,15 @@ typedef struct s_token
 	int was_quoted;
 	struct s_token *next;
 } t_token;
+ // struct type dyal redirection
+typedef enum e_redir_type 
+{
+    REDIR_INPUT = 0,
+    REDIR_OUTPUT,
+    REDIR_APPEND,
+    REDIR_HEREDOC
+}   t_redir_type;
+
 // structure type builtins
 typedef enum s_builtins_type
 {
@@ -53,18 +63,23 @@ typedef enum s_builtins_type
 	BUILTIN_EXIT
 } t_builtins_type;
 
+// Structure jdida dial redirection
+typedef struct s_redirection 
+{
+    char *filename;
+	t_redir_type type;
+	int heredoc_quoted; // for heredoc
+    struct s_redirection *next;
+} t_redirection;
+
 // struct deyal command
 typedef struct s_command
 {
 	char **args;
-	char *input_file;
-	char *output_file;
-	int append_mode;
-	char *heredoc_delim;
 	int is_builtin;
 	int has_heredoc;
-	int heredoc_quoted;
 	t_builtins_type builtin_type;
+	t_redirection *redirections; // linked list dial kol redirections
 	struct s_command *next;
 } t_command;
 // struct deyal pipe
@@ -100,14 +115,11 @@ int ft_isspace(int c);
 int ft_isalpha(int c);
 int ft_strcmp(const char *s1, const char *s2);
 int ft_strncmp(const char *s1, const char *s2, size_t n);
+int ft_strisspace(const char *str);
 
 // for test
 void print_tokens(t_token *head);
-void print_args(t_command *cmd);
-
-// qoutes
-char *ft_quotes(char *value_token);
-char *remove_quotes(char *str);
+void debugger(t_command *cmd);
 
 // expand
 char *var_value(const char *str, int *var_len);
@@ -128,10 +140,11 @@ int count_tokens(char **tokens);
 int copy_args(t_command *cmd, char **tokens);
 
 // redirection
-int redirection(char *token);
+bool redirection(char *token);
 void handle_redirection(t_command *cmd, char **tokens);
 int count_just_args(char **tokens);
 void copy_args_skip_redir(t_command *cmd, char **tokens);
+void free_redirections(t_redirection *redirections);
 
 // pipeline
 t_pipeline *create_pipe(void);
@@ -140,11 +153,13 @@ char **ft_split_pipes(char *input, int *pipe_count);
 t_pipeline *parse_pipe_complete(char *input);
 void free_cmd(t_command *cmd);
 void free_pipeline(t_pipeline *pipe);
+void free_cmd(t_command *cmd);
 
 // main_parsing.c
 void free_token(t_token *tokens);
 char **token_to_string_array(t_token *tokens);
 t_command *parse_complete_cmd(char *sigment);
+void free_2d_array(char **arr);
 
 //synatx error
 int is_operator(t_token *token);

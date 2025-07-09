@@ -80,4 +80,4 @@ t_token *lexer(const char *input)
 	int error = 0;
 	return process_tokens(input, &i, &error);
 }
-// correct   walkin  khasni n3awd  nchoufo 
+// correct 1

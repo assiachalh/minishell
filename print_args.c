@@ -1,35 +1,38 @@
 #include "minishell.h"
-#include <stdio.h>
 
-void print_args(t_command *cmd)
+void debugger(t_command *pipeline)
 {
-    int i = 0;
+    t_command *cmd = pipeline;
+    int idx = 1;
+    char *redir_types[] = {"Input", "Output", "Append", "Heredoc"};
 
-    if (!cmd)
-        return;
-
-    printf("******* ARGS **********\n");
-
-    if (cmd->args)
+    while (cmd)
     {
-        while (cmd->args[i])
+        printf("######## Command %d ########\n", idx++);
+        if (cmd->args)
         {
-            printf("Arg %d --> %s\n", i + 1, cmd->args[i]);
-            i++;
+            int i = 0;
+            while (cmd->args[i])
+            {
+                printf("Arg %d --> %s\n", i + 1, cmd->args[i]);
+                i++;
+            }
         }
+        else
+        {
+            printf("No args\n");
+        }
+
+        t_redirection *redir = cmd->redirections;
+        while (redir)
+        {
+            printf("%s Redirection: %s\n", redir_types[redir->type], redir->filename);
+            if (redir->type == REDIR_APPEND)
+                printf("Append Mode        : yes\n");
+            else if (redir->type == REDIR_OUTPUT)
+                printf("Append Mode        : no\n");
+            redir = redir->next;
+        }
+        cmd = cmd->next;
     }
-    else
-        printf("No args\n");
-
-    if (cmd->input_file)
-        printf("Input Redirection  : %s\n", cmd->input_file);
-    if (cmd->output_file)
-        printf("Output Redirection : %s\n", cmd->output_file);
-    if (cmd->heredoc_delim)
-        printf("Heredoc Delimiter  : %s\n", cmd->heredoc_delim);
-
-    if (cmd->output_file)
-        printf("Append Mode        : %s\n", cmd->append_mode ? "yes" : "no");
-
-    printf("***********************\n");
 }

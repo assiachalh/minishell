@@ -12,14 +12,13 @@
 
 NAME    = minishell
 CC      = cc
-CFLAGS  = -Wall -Wextra -Werror -I. #-fsanitize=address
+CFLAGS  = -Wall -Wextra -Werror -I. -fsanitize=address
 RM      = rm -f
 SRCS = \
 	main.c \
 	print_token.c \
 	print_args.c\
 	parsing/lexer.c \
-	parsing/handle_quotes.c \
 	parsing/expander.c \
 	parsing/handle_quotes_lexer.c\
 	parsing/mixed_word_lexer.c\

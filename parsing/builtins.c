@@ -27,4 +27,4 @@ void parse_builtins(t_command *cmd)
         cmd->is_builtin = (cmd->builtin_type != NOT_BUILTIN);
     }
 }
-// correct
+// correctz

@@ -59,4 +59,4 @@ void expand_dollar(const char *input, int *i, char *result, int *j, int max_size
 			result[(*j)++] = input[(*i)++];
 	}
 }
-// good ila we9a3 mochkil f export n3arfo mn global variable
+// correct 5

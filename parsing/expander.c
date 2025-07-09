@@ -98,4 +98,4 @@ char *expand_variable(char *str, int no_expand)
 	result[j] = '\0';
 	return result;
 }
-// good ila we9a3 mochkil f export n3arfo mn global variable
+// correct 4
