@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: aschalh <aschalh@student.42.fr>            +#+  +:+       +#+        */
+/*   By: narah <narah@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/12 20:24:16 by aschalh           #+#    #+#             */
-/*   Updated: 2025/06/13 11:44:55 by aschalh          ###   ########.fr       */
+/*   Updated: 2025/07/09 19:36:36 by narah            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,25 +26,16 @@ int withspace(char *line)
     return 1;
 }
 
-void free_tokens(t_token *head)
-{
-    t_token *temp;
-
-    while (head)
-    {
-        temp = head;
-        head = head->next;
-        free(temp->value);
-        free(temp);
-    }
-}
-
-int main(void)
+int	main(int argc, char **argv, char **envp)
 {
     char *line;
     t_pipeline *pipeline;
     t_token *tokens;
+    t_env_manager	*mgr;
 
+    (void)argc;
+	(void)argv;
+    mgr = create_env_manager(envp);
     while (1)
     {
         line = readline("minishell$ ");
@@ -79,13 +70,7 @@ int main(void)
             free(line);
             continue;
         }
-        debugger(pipeline->commands);
-        /*t_command *current = pipeline->commands;
-        while (current)
-        {
-            debugger(current);
-            current = current->next;
-        }*/
+        handle_builtin(pipeline->commands, mgr);
         free_pipeline(pipeline);
         free(line);
     }

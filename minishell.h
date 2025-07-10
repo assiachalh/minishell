@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   minishell.h                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: aschalh <aschalh@student.42.fr>            +#+  +:+       +#+        */
+/*   By: narah <narah@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/12 20:23:44 by aschalh           #+#    #+#             */
-/*   Updated: 2025/06/13 11:29:04 by aschalh          ###   ########.fr       */
+/*   Updated: 2025/07/09 20:33:18 by narah            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,6 +33,7 @@ typedef enum s_type_token
 	TOKEN_REDI_APPEND,
 	TOKEN_REDI_HEREDOC
 } t_type_token;
+
 // Token structure - node in linked list
 typedef struct s_token
 {
@@ -41,6 +42,7 @@ typedef struct s_token
 	int was_quoted;
 	struct s_token *next;
 } t_token;
+
  // struct type dyal redirection
 typedef enum e_redir_type 
 {
@@ -89,9 +91,15 @@ typedef struct s_pipeline
 	int cmd_count;
 } t_pipeline;
 
+// struct dial environment
+typedef struct s_env_manager
+{
+    char **vars;
+    int count;
+} t_env_manager;
+
 // main.c
 int withspace(char *line);
-void free_tokens(t_token *head);
 
 // lexer.c
 t_token *create_new_token(t_type_token type, char *value);
@@ -103,18 +111,22 @@ t_token *get_next_token(const char *input, int *i, int *error);
 char *get_next_part(const char *input, int *i, int *error);
 
 // utils
-char *ft_substr(char const *s, unsigned int start,
-				size_t len);
-char *ft_strdup(const char *s1);
-size_t ft_strlen(const char *s);
-char *ft_strjoin(char const *s1, char const *s2);
-int ft_isalnum(int c);
-char *ft_itoa(int n);
-char *ft_strchr(const char *s, int c);
-int ft_isspace(int c);
-int ft_isalpha(int c);
+char					*ft_strjoin(char const *s1, char const *s2);
+char					*ft_itoa(int n);
+int						ft_isspace(int c);
+int						ft_isalpha(int c);
+char					*ft_substr(char const *s, unsigned int start,
+							size_t len);
 int ft_strcmp(const char *s1, const char *s2);
-int ft_strncmp(const char *s1, const char *s2, size_t n);
+char *ft_strcat(char *dest, const char *src);
+size_t	ft_strlen(const char *s);
+ssize_t	ft_atoi(const char *str);
+int	ft_strncmp(const char *s1, const char *s2, size_t n);
+int	ft_isdigit(int c);
+char	*ft_strchr(const char *s, int c);
+char	*ft_strdup(const char *s1);
+char *ft_strcpy(char *dest, const char *src);
+int	ft_isalnum(int c);
 int ft_strisspace(const char *str);
 
 // for test
@@ -144,26 +156,58 @@ bool redirection(char *token);
 void handle_redirection(t_command *cmd, char **tokens);
 int count_just_args(char **tokens);
 void copy_args_skip_redir(t_command *cmd, char **tokens);
-void free_redirections(t_redirection *redirections);
 
 // pipeline
 t_pipeline *create_pipe(void);
 void add_cmd_to_pipe(t_pipeline *pipe, t_command *cmd);
 char **ft_split_pipes(char *input, int *pipe_count);
 t_pipeline *parse_pipe_complete(char *input);
-void free_cmd(t_command *cmd);
-void free_pipeline(t_pipeline *pipe);
-void free_cmd(t_command *cmd);
 
 // main_parsing.c
-void free_token(t_token *tokens);
 char **token_to_string_array(t_token *tokens);
 t_command *parse_complete_cmd(char *sigment);
-void free_2d_array(char **arr);
 
 //synatx error
 int is_operator(t_token *token);
 int is_redirection(t_token *token);
 int check_syntax_error(t_token *tokens);
+
+//env_manager
+t_env_manager *create_env_manager(char **envp);
+int init_env_from_environ(t_env_manager *mgr, char **envp);
+int add_or_update_var(t_env_manager *mgr, char *var);
+void print_export_list(t_env_manager *mgr);
+int is_valid_identifier(const char *str);
+void bubble_sort(char **arr, int size);
+int	export_with_value(char *arg, t_env_manager *mgr);
+int	export_only_key(char *arg, t_env_manager *mgr);
+char *get_env(const char *name);
+int add_var(t_env_manager *mgr, char *var);
+char *make_full_var(char *key, char *value);
+int append_var(t_env_manager *mgr, char *key, char *value);
+
+//builtins_exec
+int builtin_cd(t_command *cmd, t_env_manager *mgr);
+int builtin_echo(t_command *cmd);
+int builtin_pwd(void);
+int builtin_env(t_env_manager *mgr);
+int is_valid_numeric(const char *str);
+int check_exit_overflow(int sign, unsigned long long num, int digit);
+int convert_digits(const char *str, int sign, unsigned long long *num);
+void assign_value(int sign, unsigned long long num, long long *value);
+int convert_to_long_long(const char *str, long long *value);
+int builtin_exit(t_command *cmd);
+int builtin_export(t_command *cmd, t_env_manager *mgr);
+int builtin_unset(t_command *cmd, t_env_manager *mgr);
+void handle_builtin(t_command *cmd, t_env_manager *mgr);
+
+//free
+void free_partial_vars(char **vars, int count);
+void free_env_manager(t_env_manager *mgr);
+void free_tokens(t_token *tokens);
+void free_2d_array(char **arr);
+void free_pipeline(t_pipeline *pipe);
+void free_cmd(t_command *cmd);
+void free_redirections(t_redirection *redirections);
 
 #endif
