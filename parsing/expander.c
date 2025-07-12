@@ -12,7 +12,7 @@
 
 #include "minishell.h"
 
-static t_env_manager *current_env_mgr = NULL;
+static t_env_manager *current_env_mgr = NULL; // new
 
 t_env_manager *get_env_manager(void)
 {
