@@ -23,6 +23,8 @@
 #include <unistd.h>
 #include <stdbool.h>
 #include <string.h>
+#include <sys/wait.h>
+
 
 extern int g_exit_status;
 
@@ -151,6 +153,8 @@ char *var_value(const char *str, int *var_len);
 int append_string_safe(char *dest, int *j, const char *src, int max_size);
 void expand_dollar(const char *input, int *i, char *result, int *j, int max_size);
 char *expand_variable(char *str, int mode);
+t_env_manager	*get_env_manager(void);
+void			set_env_manager(t_env_manager *new_mgr);
 
 // heredoc
 void parse_heredoc(t_token *tokens, t_command *cmd);
@@ -244,5 +248,8 @@ int execute_builtin_with_redirections(t_command *cmd, t_env_manager *env_mgr);
 char	*join_path(char *dir, char *cmd);
 char	*search_in_paths(char **paths, char *cmd);
 char	*get_path(char *cmd);
+
+
+
 
 #endif

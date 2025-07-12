@@ -41,7 +41,7 @@ int main(int argc, char **argv, char **envp)
         perror("minishell: failed to create env manager");
         return 1;
     }
-
+    set_env_manager(mgr);
     while (1)
     {
         line = readline("minishell$ ");
@@ -57,7 +57,6 @@ int main(int argc, char **argv, char **envp)
             continue;
         }
         add_history(line);
-        
         tokens = lexer(line);
         if (tokens && check_syntax_error(tokens))
         {
@@ -68,19 +67,14 @@ int main(int argc, char **argv, char **envp)
             continue;
         }
         free_tokens(tokens);
-
         pipeline = parse_pipe_complete(line);
         if (!pipeline)
         {
             free(line);
             continue;
         }
-
         if (pipeline->commands)
-        {
             execute_command(pipeline->commands, mgr);
-        }
-        
         free_pipeline(pipeline);
         free(line);
     }

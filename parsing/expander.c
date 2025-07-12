@@ -12,16 +12,37 @@
 
 #include "minishell.h"
 
+static t_env_manager *current_env_mgr = NULL;
+
+t_env_manager *get_env_manager(void)
+{
+	return current_env_mgr;
+}
+
+void set_env_manager(t_env_manager *new_mgr)
+{
+	current_env_mgr = new_mgr;
+}
+
+
 char *get_env(const char *name)
 {
-	char *value;
+	int		i;
+	size_t	len;
+	t_env_manager *mgr = get_env_manager();
 
-	if (!name || *name == '\0' || ft_strchr(name, '='))
-		return NULL;
-	value = getenv(name);
-	if (!value)
-		return ft_strdup(""); // Return empty string if not found
-	return ft_strdup(value);  // ft_strdup to malloc new string
+	if (!name || !mgr || !mgr->vars)
+		return (NULL);
+
+	len = ft_strlen(name);
+	i = 0;
+	while (mgr->vars[i])
+	{
+		if (!ft_strncmp(mgr->vars[i], name, len) && mgr->vars[i][len] == '=')
+			return (mgr->vars[i] + len + 1);
+		i++;
+	}
+	return (NULL);
 }
 
 char *var_value(const char *str, int *var_len)
@@ -29,22 +50,26 @@ char *var_value(const char *str, int *var_len)
 	int i = 0;
 	char *name;
 	char *value;
+	char *result;
 
 	while (str[i] && (ft_isalnum(str[i]) || str[i] == '_'))
 		i++;
-
 	*var_len = i;
 	if (i == 0)
 		return ft_strdup("");
-
 	name = ft_substr(str, 0, i);
 	if (!name)
 		return NULL;
+	value = get_env(name);
+	if (value)
+		result = ft_strdup(value);
+	else
+		result = ft_strdup("");
 
-	value = get_env(name); // Already malloced
 	free(name);
-	return value;
+	return result;
 }
+
 int append_string_safe(char *dest, int *j, const char *src, int max_size)
 {
 	int i = 0;
