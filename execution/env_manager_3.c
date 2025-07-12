@@ -84,3 +84,18 @@ t_env_manager *create_env_manager(char **envp)
     }
     return (mgr);
 }
+char *get_env_value(t_env_manager *mgr, const char *key)
+{
+    int i = 0;
+    size_t key_len = ft_strlen(key);
+    
+    while (mgr->vars[i])
+    {
+        if (ft_strncmp(mgr->vars[i], key, key_len) == 0 && mgr->vars[i][key_len] == '=')
+        {
+            return mgr->vars[i] + key_len + 1;
+        }
+        i++;
+    }
+    return NULL;
+}

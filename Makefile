@@ -6,7 +6,7 @@
 #    By: narah <narah@student.42.fr>                +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/06/12 20:23:29 by aschalh           #+#    #+#              #
-#    Updated: 2025/07/09 19:01:54 by narah            ###   ########.fr        #
+#    Updated: 2025/07/12 11:00:59 by narah            ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -60,6 +60,9 @@ SRCS = \
 	execution/builtin_env.c \
 	execution/builtin_exit_helpers.c \
 	execution/builtin_exec.c \
+	execution/reduraction.c \
+	execution/single_cmd.c \
+	execution/get_path.c \
 
 OBJS = $(SRCS:.c=.o)
 

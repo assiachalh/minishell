@@ -6,7 +6,7 @@
 /*   By: narah <narah@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/12 20:23:44 by aschalh           #+#    #+#             */
-/*   Updated: 2025/07/09 20:33:18 by narah            ###   ########.fr       */
+/*   Updated: 2025/07/12 11:34:09 by narah            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,10 +16,13 @@
 #include <limits.h>
 #include <readline/history.h>
 #include <readline/readline.h>
+#include <fcntl.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <stdbool.h>
+#include <string.h>
 
 extern int g_exit_status;
 
@@ -84,6 +87,7 @@ typedef struct s_command
 	t_redirection *redirections; // linked list dial kol redirections
 	struct s_command *next;
 } t_command;
+
 // struct deyal pipe
 typedef struct s_pipeline
 {
@@ -97,6 +101,14 @@ typedef struct s_env_manager
     char **vars;
     int count;
 } t_env_manager;
+
+// pipeline_exec
+typedef struct s_pipe_fd
+{
+	int prev_fd;
+	int pipe_read;
+	int pipe_write;
+} t_pipe_fd;
 
 // main.c
 int withspace(char *line);
@@ -128,6 +140,7 @@ char	*ft_strdup(const char *s1);
 char *ft_strcpy(char *dest, const char *src);
 int	ft_isalnum(int c);
 int ft_strisspace(const char *str);
+char **ft_split(const char *s, char c);
 
 // for test
 void print_tokens(t_token *head);
@@ -167,12 +180,12 @@ t_pipeline *parse_pipe_complete(char *input);
 char **token_to_string_array(t_token *tokens);
 t_command *parse_complete_cmd(char *sigment);
 
-//synatx error
+// synatx error
 int is_operator(t_token *token);
 int is_redirection(t_token *token);
 int check_syntax_error(t_token *tokens);
 
-//env_manager
+// env_manager
 t_env_manager *create_env_manager(char **envp);
 int init_env_from_environ(t_env_manager *mgr, char **envp);
 int add_or_update_var(t_env_manager *mgr, char *var);
@@ -185,8 +198,9 @@ char *get_env(const char *name);
 int add_var(t_env_manager *mgr, char *var);
 char *make_full_var(char *key, char *value);
 int append_var(t_env_manager *mgr, char *key, char *value);
+char *get_env_value(t_env_manager *mgr, const char *key);
 
-//builtins_exec
+// builtins_exec
 int builtin_cd(t_command *cmd, t_env_manager *mgr);
 int builtin_echo(t_command *cmd);
 int builtin_pwd(void);
@@ -199,9 +213,9 @@ int convert_to_long_long(const char *str, long long *value);
 int builtin_exit(t_command *cmd);
 int builtin_export(t_command *cmd, t_env_manager *mgr);
 int builtin_unset(t_command *cmd, t_env_manager *mgr);
-void handle_builtin(t_command *cmd, t_env_manager *mgr);
+int execute_builtin(t_command *cmd, t_env_manager *mgr);
 
-//free
+// free
 void free_partial_vars(char **vars, int count);
 void free_env_manager(t_env_manager *mgr);
 void free_tokens(t_token *tokens);
@@ -209,5 +223,26 @@ void free_2d_array(char **arr);
 void free_pipeline(t_pipeline *pipe);
 void free_cmd(t_command *cmd);
 void free_redirections(t_redirection *redirections);
+void	free_split(char **arr);
+
+// reduraction_exec
+int handle_output_stream_redirection(t_redirection *redir);
+int handle_input_stream_redirection(t_redirection *redir);
+int apply_redirection(t_redirection *redir);
+int execute_redirections(t_command *cmd);
+void report_redirection_error(const char *filename);
+
+// single_cmd_exec
+void execute_child_process(t_command *cmd, t_env_manager *env_mgr);
+int handle_parent_wait(pid_t pid, int *status);
+int execute_external_command(t_command *cmd, t_env_manager *env_mgr);
+int execute_command(t_command *cmd, t_env_manager *env_mgr);
+void ft_putstr_fd(const char *s, int fd);
+int execute_builtin_with_redirections(t_command *cmd, t_env_manager *env_mgr);
+
+//get_path_exec
+char	*join_path(char *dir, char *cmd);
+char	*search_in_paths(char **paths, char *cmd);
+char	*get_path(char *cmd);
 
 #endif
