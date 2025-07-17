@@ -6,7 +6,7 @@
 #    By: narah <narah@student.42.fr>                +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/06/12 20:23:29 by aschalh           #+#    #+#              #
-#    Updated: 2025/07/12 11:00:59 by narah            ###   ########.fr        #
+#    Updated: 2025/07/17 18:56:58 by narah            ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -51,6 +51,7 @@ SRCS = \
 	execution/env_manager.c \
 	execution/env_manager_2.c \
 	execution/env_manager_3.c \
+	execution/env_manager_4.c \
 	execution/builtin_cd.c \
 	execution/builtin_echo.c \
 	execution/builtin_export.c \
@@ -63,6 +64,8 @@ SRCS = \
 	execution/reduraction.c \
 	execution/single_cmd.c \
 	execution/get_path.c \
+	execution/pipeline.c \
+	#execution/heredoc.c \
 
 OBJS = $(SRCS:.c=.o)
 

@@ -6,7 +6,7 @@
 /*   By: narah <narah@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/12 20:24:16 by aschalh           #+#    #+#             */
-/*   Updated: 2025/07/12 09:44:06 by narah            ###   ########.fr       */
+/*   Updated: 2025/07/17 18:54:30 by narah            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -73,8 +73,11 @@ int main(int argc, char **argv, char **envp)
             free(line);
             continue;
         }
-        if (pipeline->commands)
-            execute_command(pipeline->commands, mgr);
+        if (pipeline->commands && pipeline->commands->next)
+            execute_pipeline(pipeline, mgr); // execute piped commands
+        else if (pipeline->commands)
+            execute_command(pipeline->commands, mgr); // single command
+
         free_pipeline(pipeline);
         free(line);
     }

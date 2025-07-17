@@ -37,28 +37,6 @@ int init_env_from_environ(t_env_manager *mgr, char **envp)
 	return (1);
 }
 
-int update_var_if_exists(t_env_manager *mgr, char *var, size_t key_len)
-{
-	int i;
-
-    i = 0;
-	while (i < mgr->count)
-	{
-		if (ft_strncmp(mgr->vars[i], var, key_len) == 0 &&
-			(mgr->vars[i][key_len] == '=' || mgr->vars[i][key_len] == '\0'))
-		{
-			char *copy = ft_strdup(var);
-			if (!copy)
-				return (g_exit_status = 1, 0);
-			free(mgr->vars[i]);
-			mgr->vars[i] = copy;
-			return (1);
-		}
-		i++;
-	}
-	return (-1);
-}
-
 int add_or_update_var(t_env_manager *mgr, char *var)
 {
     size_t key_len;

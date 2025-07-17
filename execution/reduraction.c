@@ -77,7 +77,8 @@ int handle_append_redirection(t_redirection *redir)
 int apply_redirection(t_redirection *redir)
 {
     if (!redir)
-        return (0); 
+        return (0); // Should not happen if called correctly
+
     if (redir->type == REDIR_INPUT)
     {
         if (handle_input_stream_redirection(redir) != 0)
@@ -93,10 +94,19 @@ int apply_redirection(t_redirection *redir)
         if (handle_append_redirection(redir) != 0)
             return (-1);
     }
-    else if (redir->type == REDIR_HEREDOC)
-        return (0);
+    // else if (redir->type == REDIR_HEREDOC)
+    // {
+    //     if (dup2(redir->heredoc_fd, STDIN_FILENO) == -1)
+    //     {
+    //         perror("minishell: dup2 for heredoc");
+    //         g_exit_status = 1;
+    //         return (-1);
+    //     }
+    //     close(redir->heredoc_fd); // Close the original heredoc_fd after dup2
+    // }
     return (0);
 }
+
 int execute_redirections(t_command *cmd)
 {
     t_redirection *current_redir;

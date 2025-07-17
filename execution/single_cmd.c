@@ -89,11 +89,19 @@ int execute_external_command(t_command *cmd, t_env_manager *env_mgr)
         return (1);
     }
     else if (pid == 0)
+    {
+        if (execute_redirections(cmd) != 0)
+        {
+            perror("Minishell: redirection error");
+            exit(1);
+        }
         execute_child_process(cmd, env_mgr);
+        exit(1);
+    }
     else
         return (handle_parent_wait(pid, &status));
-    return (0);
 }
+
 
 int execute_command(t_command *cmd, t_env_manager *env_mgr)
 {

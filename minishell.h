@@ -6,7 +6,7 @@
 /*   By: narah <narah@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/12 20:23:44 by aschalh           #+#    #+#             */
-/*   Updated: 2025/07/12 11:34:09 by narah            ###   ########.fr       */
+/*   Updated: 2025/07/17 20:12:43 by narah            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -104,14 +104,6 @@ typedef struct s_env_manager
     int count;
 } t_env_manager;
 
-// pipeline_exec
-typedef struct s_pipe_fd
-{
-	int prev_fd;
-	int pipe_read;
-	int pipe_write;
-} t_pipe_fd;
-
 // main.c
 int withspace(char *line);
 
@@ -203,6 +195,7 @@ int add_var(t_env_manager *mgr, char *var);
 char *make_full_var(char *key, char *value);
 int append_var(t_env_manager *mgr, char *key, char *value);
 char *get_env_value(t_env_manager *mgr, const char *key);
+int update_var_if_exists(t_env_manager *mgr, char *var, size_t key_len);
 
 // builtins_exec
 int builtin_cd(t_command *cmd, t_env_manager *mgr);
@@ -249,7 +242,10 @@ char	*join_path(char *dir, char *cmd);
 char	*search_in_paths(char **paths, char *cmd);
 char	*get_path(char *cmd);
 
+//heredoc
+char *handle_heredoc(const char *delimiter);
 
-
+//pipeline
+int execute_pipeline(t_pipeline *pipeline, t_env_manager *env_mgr);
 
 #endif
