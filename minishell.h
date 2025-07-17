@@ -6,7 +6,7 @@
 /*   By: narah <narah@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/12 20:23:44 by aschalh           #+#    #+#             */
-/*   Updated: 2025/07/17 20:12:43 by narah            ###   ########.fr       */
+/*   Updated: 2025/07/17 20:46:29 by narah            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -246,6 +246,11 @@ char	*get_path(char *cmd);
 char *handle_heredoc(const char *delimiter);
 
 //pipeline
+int execute_single_pipeline_command(t_command *cmd, t_env_manager *env_mgr, int *prev_fd_read, int *last_pid);
+void handle_parent_pipe_fds(int *prev_fd_read, int *current_pipe_fds, int is_last_command);
+void execute_piped_child_command(t_command *cmd, t_env_manager *env_mgr, int prev_fd_read, int *pipe_fds, int is_last_command);
+int handle_fork_error(int prev_fd_read, int *fd, int is_last_command);
+int handle_pipe_error(int prev_fd_read);
 int execute_pipeline(t_pipeline *pipeline, t_env_manager *env_mgr);
 
 #endif

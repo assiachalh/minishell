@@ -6,7 +6,7 @@
 #    By: narah <narah@student.42.fr>                +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/06/12 20:23:29 by aschalh           #+#    #+#              #
-#    Updated: 2025/07/17 18:56:58 by narah            ###   ########.fr        #
+#    Updated: 2025/07/17 20:44:40 by narah            ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -65,6 +65,7 @@ SRCS = \
 	execution/single_cmd.c \
 	execution/get_path.c \
 	execution/pipeline.c \
+	execution/pipeline_helpers.c \
 	#execution/heredoc.c \
 
 OBJS = $(SRCS:.c=.o)
