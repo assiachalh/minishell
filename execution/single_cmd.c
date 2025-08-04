@@ -33,6 +33,7 @@ void execute_child_process(t_command *cmd, t_env_manager *env_mgr)
 {
     char *path;
 
+    setup_child_signals();
     if (execute_redirections(cmd) != 0)
         exit(g_exit_status);
     path = get_path(cmd->args[0]);
@@ -101,7 +102,6 @@ int execute_external_command(t_command *cmd, t_env_manager *env_mgr)
     else
         return (handle_parent_wait(pid, &status));
 }
-
 
 int execute_command(t_command *cmd, t_env_manager *env_mgr)
 {

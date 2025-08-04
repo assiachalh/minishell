@@ -84,6 +84,7 @@ t_env_manager *create_env_manager(char **envp)
     }
     return (mgr);
 }
+
 char *get_env_value(t_env_manager *mgr, const char *key)
 {
     int i = 0;

@@ -1,6 +1,6 @@
 #include "minishell.h"
 
-static char	*get_home_path(t_env_manager *mgr)
+char	*get_home_path(t_env_manager *mgr)
 {
 	int	i;
 

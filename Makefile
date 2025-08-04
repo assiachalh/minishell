@@ -6,7 +6,7 @@
 #    By: narah <narah@student.42.fr>                +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/06/12 20:23:29 by aschalh           #+#    #+#              #
-#    Updated: 2025/07/17 20:44:40 by narah            ###   ########.fr        #
+#    Updated: 2025/08/04 03:07:05 by narah            ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -30,6 +30,7 @@ SRCS = \
 	parsing/pipeline.c \
 	parsing/syntax_error.c \
 	parsing/main_parsing.c \
+	./get_next_line/get_next_line.c \
 	utils/ft_atoi.c \
 	utils/ft_isalnum.c \
 	utils/ft_isalpha.c \
@@ -66,7 +67,10 @@ SRCS = \
 	execution/get_path.c \
 	execution/pipeline.c \
 	execution/pipeline_helpers.c \
-	#execution/heredoc.c \
+	execution/pipeline_helpers_2.c \
+	execution/heredoc.c \
+	execution/heredoc_helpers.c \
+	execution/signal.c \
 
 OBJS = $(SRCS:.c=.o)
 

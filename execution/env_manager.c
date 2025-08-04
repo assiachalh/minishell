@@ -21,6 +21,7 @@ int copy_env_vars(t_env_manager *mgr, char **envp, int size)
 	mgr->vars[i] = NULL;
 	return (1);
 }
+
 int init_env_from_environ(t_env_manager *mgr, char **envp)
 {
 	int size;

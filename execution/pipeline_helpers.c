@@ -23,19 +23,32 @@ int handle_fork_error(int prev_fd_read, int *fd, int is_last_command)
     return (1);
 }
 
-void execute_piped_child_command(t_command *cmd, t_env_manager *env_mgr, int prev_fd_read, int *pipe_fds, int is_last_command)
+void handle_pipe_redirections(int prev_fd_read, int *pipe_fds, int is_last_command)
 {
     if (prev_fd_read != STDIN_FILENO)
     {
-        if (dup2(prev_fd_read, STDIN_FILENO) == -1) { perror("Minishell: dup2 stdin"); exit(1); }
+        if (dup2(prev_fd_read, STDIN_FILENO) == -1)
+        {
+            perror("Minishell: dup2 stdin");
+            exit(1);
+        }
         close(prev_fd_read);
     }
     if (!is_last_command)
     {
-        if (dup2(pipe_fds[1], STDOUT_FILENO) == -1) { perror("Minishell: dup2 stdout"); exit(1); }
+        if (dup2(pipe_fds[1], STDOUT_FILENO) == -1)
+        {
+            perror("Minishell: dup2 stdout");
+            exit(1);
+        }
         close(pipe_fds[0]);
         close(pipe_fds[1]);
     }
+}
+
+void execute_piped_child_command(t_command *cmd, t_env_manager *env_mgr, int prev_fd_read, int *pipe_fds, int is_last_command)
+{
+    handle_pipe_redirections(prev_fd_read, pipe_fds, is_last_command);
     if (cmd->is_builtin)
     {
         g_exit_status = execute_builtin_with_redirections(cmd, env_mgr);
@@ -57,29 +70,4 @@ void handle_parent_pipe_fds(int *prev_fd_read, int *current_pipe_fds, int is_las
         close(current_pipe_fds[1]);
         *prev_fd_read = current_pipe_fds[0];
     }
-}
-
-int execute_single_pipeline_command(t_command *cmd, t_env_manager *env_mgr, int *prev_fd_read, int *last_pid)
-{
-    int fd[2];
-    int is_last_command = (cmd->next == NULL);
-    pid_t pid;
-
-    if (!is_last_command)
-    {
-        if (pipe(fd) == -1)
-            return handle_pipe_error(*prev_fd_read);
-    }
-    pid = fork();
-    if (pid == -1)
-        return handle_fork_error(*prev_fd_read, fd, is_last_command);
-    else if (pid == 0)
-        execute_piped_child_command(cmd, env_mgr, *prev_fd_read, fd, is_last_command);
-    else
-    {
-        handle_parent_pipe_fds(prev_fd_read, fd, is_last_command);
-        if (is_last_command)
-            *last_pid = pid;
-    }
-    return (0);
 }

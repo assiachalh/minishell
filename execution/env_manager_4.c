@@ -6,6 +6,7 @@ int has_equal_sign(const char *s)
         return (1);
     return (0);
 }
+
 int _update_var_string(t_env_manager *mgr, int index, char *new_var_string)
 {
     char *copy = ft_strdup(new_var_string);

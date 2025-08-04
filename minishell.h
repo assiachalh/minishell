@@ -6,7 +6,7 @@
 /*   By: narah <narah@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/12 20:23:44 by aschalh           #+#    #+#             */
-/*   Updated: 2025/07/17 20:46:29 by narah            ###   ########.fr       */
+/*   Updated: 2025/08/04 03:08:43 by narah            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,10 +16,12 @@
 #include <limits.h>
 #include <readline/history.h>
 #include <readline/readline.h>
+#include "get_next_line/get_next_line.h"
 #include <fcntl.h>
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <signal.h>
 #include <unistd.h>
 #include <stdbool.h>
 #include <string.h>
@@ -73,6 +75,7 @@ typedef enum s_builtins_type
 // Structure jdida dial redirection
 typedef struct s_redirection 
 {
+	char id;
     char *filename;
 	t_redir_type type;
 	int heredoc_quoted; // for heredoc
@@ -103,6 +106,14 @@ typedef struct s_env_manager
     char **vars;
     int count;
 } t_env_manager;
+
+typedef struct s_heredoc
+{
+	int		count;
+	int		max;
+	char	**heredocs;
+}	t_heredoc;
+
 
 // main.c
 int withspace(char *line);
@@ -242,15 +253,27 @@ char	*join_path(char *dir, char *cmd);
 char	*search_in_paths(char **paths, char *cmd);
 char	*get_path(char *cmd);
 
-//heredoc
-char *handle_heredoc(const char *delimiter);
+//heredoc_exec
+void cleanup_heredoc_files(int count);
+int	count_total_heredocs(t_command *cmd);
+int handle_heredocs(t_command *cmd);
+int	count_total_heredocs(t_command *cmd);
+int	process_heredoc_line(char *line, char *delimiter, char **content);
+char	*read_heredoc_input(char *delimiter);
+int write_heredoc_to_file(char *content, int id, char **filename);
+int  process_single_heredoc(t_redirection *redir, t_heredoc *h);
 
-//pipeline
+//pipeline_exec
 int execute_single_pipeline_command(t_command *cmd, t_env_manager *env_mgr, int *prev_fd_read, int *last_pid);
 void handle_parent_pipe_fds(int *prev_fd_read, int *current_pipe_fds, int is_last_command);
 void execute_piped_child_command(t_command *cmd, t_env_manager *env_mgr, int prev_fd_read, int *pipe_fds, int is_last_command);
 int handle_fork_error(int prev_fd_read, int *fd, int is_last_command);
 int handle_pipe_error(int prev_fd_read);
 int execute_pipeline(t_pipeline *pipeline, t_env_manager *env_mgr);
+int execute_single_pipeline_command(t_command *cmd, t_env_manager *env_mgr, int *prev_fd_read, int *last_pid);
+
+//signals_exec
+void	setup_parent_signals(void);
+void	setup_child_signals(void);
 
 #endif
