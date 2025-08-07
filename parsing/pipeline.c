@@ -1,147 +1,96 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   pipeline.c                                         :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: aschalh <marvin@42.fr>                     +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/08/06 20:20:29 by aschalh           #+#    #+#             */
+/*   Updated: 2025/08/06 20:20:31 by aschalh          ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "minishell.h"
 
-t_pipeline *create_pipe(void)
+static void	init_and_handle_quotes(t_parse_state *state, char c,
+		int first_call)
 {
-	t_pipeline *pipe = malloc(sizeof(t_pipeline));
-	if (!pipe)
-		return (NULL);
-	pipe->commands = NULL;
-	pipe->cmd_count = 0;
-	return (pipe);
+	if (first_call)
+	{
+		state->i = 0;
+		state->start = 0;
+		state->seg_index = 0;
+		state->quote = 0;
+	}
+	if (!state->quote && (c == '"' || c == '\''))
+		state->quote = c;
+	else if (state->quote && c == state->quote)
+		state->quote = 0;
 }
 
-void free_cmd(t_command *cmd)
+static int	add_segment_and_update(const char *input, char **segments,
+		t_parse_state *state)
 {
-	int i;
-
-	if (!cmd)
-		return;
-	if (cmd->args)
+	segments[state->seg_index] = ft_substr(input, state->start, state->i
+			- state->start);
+	if (!segments[state->seg_index])
 	{
-		i = 0;
-		while (cmd->args[i])
+		free_segments(segments, state->seg_index);
+		return (0);
+	}
+	state->seg_index++;
+	state->i++;
+	while (input[state->i] && input[state->i] == ' ')
+		state->i++;
+	state->start = state->i;
+	state->i--;
+	return (1);
+}
+
+static int	add_final_segment(const char *input, char **segments,
+		t_parse_state *state, int max_segments)
+{
+	if (state->start < state->i && state->seg_index < max_segments - 1)
+	{
+		segments[state->seg_index] = ft_substr(input, state->start, state->i
+				- state->start);
+		if (!segments[state->seg_index])
 		{
-			free(cmd->args[i]);
-			i++;
+			free_segments(segments, state->seg_index);
+			return (0);
 		}
-		free(cmd->args);
+		state->seg_index++;
 	}
-	free_redirections(cmd->redirections);
-	free(cmd);
+	return (1);
 }
 
-void free_pipeline(t_pipeline *pipe)
+static char	**split_pipes_loop(const char *input, char **segments,
+		int max_segments)
 {
-	t_command *tmp;
-	t_command *next;
+	t_parse_state	state;
 
-	if (!pipe)
-		return;
-	tmp = pipe->commands;
-	while (tmp)
-	{
-		next = tmp->next;
-		free_cmd(tmp);
-		tmp = next;
-	}
-	free(pipe);
-}
-
-void add_cmd_to_pipe(t_pipeline *pipe, t_command *cmd)
-{
-	t_command *current;
-
-	if (!pipe || !cmd)
-		return;
-	if (!pipe->commands)
-		pipe->commands = cmd;
-	else
-	{
-		current = pipe->commands;
-		while (current->next)
-			current = current->next;
-		current->next = cmd;
-	}
-	pipe->cmd_count++;
-}
-
-static int count_pipes(const char *input)
-{
-	int count = 1;
-	int i = 0;
-	char quote = 0;
-
-	while (input[i])
-	{
-		if (!quote && (input[i] == '"' || input[i] == '\''))
-			quote = input[i];
-		else if (quote && input[i] == quote)
-			quote = 0;
-		else if (!quote && input[i] == '|')
-			count++;
-		i++;
-	}
-	return count;
-}
-
-static void free_segments(char **segments, int count)
-{
-	int i = 0;
-	while (i < count)
-		free(segments[i++]);
-	free(segments);
-}
-
-static char **split_pipes_loop(const char *input, char **segments)
-{
-	int i = 0, start = 0, seg_index = 0;
-	char quote = 0;
-
+	init_and_handle_quotes(&state, 0, 1);
 	if (!input || ft_strisspace(input))
+		return (NULL);
+	while (input[state.i] && state.seg_index < max_segments - 1)
 	{
-		return NULL;
-	}
-	while (input[i])
-	{
-		if (!quote && (input[i] == '"' || input[i] == '\''))
-			quote = input[i];
-		else if (quote && input[i] == quote)
-			quote = 0;
-		else if (!quote && input[i] == '|')
+		init_and_handle_quotes(&state, input[state.i], 0);
+		if (!state.quote && input[state.i] == '|')
 		{
-			segments[seg_index] = ft_substr(input, start, i - start);
-			if (!segments[seg_index])
-			{
-				free_segments(segments, seg_index);
+			if (!add_segment_and_update(input, segments, &state))
 				return (NULL);
-			}
-			seg_index++;
-			i++;
-			while (input[i] && input[i] == ' ')
-				i++;
-			start = i;
-			i--;
-			continue;
 		}
-		i++;
+		state.i++;
 	}
-	if (start < i)
-	{
-		segments[seg_index] = ft_substr(input, start, i - start);
-		if (!segments[seg_index])
-		{
-			free_segments(segments, seg_index);
-			return (NULL);
-		}
-		seg_index++;
-	}
-	segments[seg_index] = NULL;
-	return segments;
+	if (!add_final_segment(input, segments, &state, max_segments))
+		return (NULL);
+	segments[state.seg_index] = NULL;
+	return (segments);
 }
 
-char **ft_split_pipes(char *input, int *pipe_count)
+char	**ft_split_pipes(char *input, int *pipe_count)
 {
-	char **segments;
+	char	**segments;
 
 	if (!input)
 		return (NULL);
@@ -149,45 +98,5 @@ char **ft_split_pipes(char *input, int *pipe_count)
 	segments = malloc(sizeof(char *) * (*pipe_count + 1));
 	if (!segments)
 		return (NULL);
-	return split_pipes_loop(input, segments);
+	return (split_pipes_loop(input, segments, *pipe_count + 1));
 }
-
-t_pipeline *parse_pipe_complete(char *input)
-{
-	t_pipeline *pipe;
-	char **segments;
-	int pipe_count, i = 0;
-	t_command *cmd;
-
-	if (!input || !*input)
-		return (NULL);
-	segments = ft_split_pipes(input, &pipe_count);
-	if (!segments)
-		return (NULL);
-	pipe = create_pipe();
-	if (!pipe)
-	{
-		free_segments(segments, pipe_count);
-		return (NULL);
-	}
-	while (segments[i])
-	{
-		cmd = parse_complete_cmd(segments[i]);
-		if (!cmd)
-		{
-			free_segments(segments, pipe_count);
-			free_pipeline(pipe);
-			return (NULL);
-		}
-		add_cmd_to_pipe(pipe, cmd);
-		i++;
-	}
-	free_segments(segments, pipe_count);
-	if (pipe->cmd_count == 0)
-	{
-		free_pipeline(pipe);
-		return (NULL);
-	}
-	return pipe;
-}
-// correct

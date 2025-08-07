@@ -2,55 +2,62 @@
 /*                                                                            */
 /*                                                        :::      ::::::::   */
 /*   mixed_word_lexer.c                                 :+:      :+:    :+:   */
-/*                                                    +:+ +:+        
-	+:+     */
-/*   By: aschalh <marvin@42.fr>                     +#+  +:+      
-	+#+        */
-/*                                                +#+#+#+#+#+  
-	+#+           */
-/*   Created: 2025/06/12 20:22:02 by aschalh           #+#    #+#             */
-/*   Updated: 2025/06/12 20:22:05 by aschalh          ###   ########.fr       */
+/*                                                    +:+ +:+         +:+     */
+/*   By: aschalh <marvin@42.fr>                     +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/08/06 20:18:49 by aschalh           #+#    #+#             */
+/*   Updated: 2025/08/06 20:19:32 by aschalh          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-static char *handle_non_quoted_part(const char *input, int *i, int *error)
+static char	*handle_non_quoted_part(const char *input, int *i, int *error,
+		t_env_manager *mgr)
 {
-	int start = *i;
+	int		start;
+	int		len;
+	char	*raw;
+	char	*expanded;
+
+	start = *i;
 	while (input[*i] && !ft_strchr(" \t\n|<>\"\'", input[*i]))
 		(*i)++;
-	int len = *i - start;
-	char *raw = ft_substr(input, start, len);
+	len = *i - start;
+	raw = ft_substr(input, start, len);
 	if (!raw)
 	{
 		*error = 1;
-		return NULL;
+		return (NULL);
 	}
-	char *expanded = expand_variable(raw, 0);
+	expanded = expand_variable(raw, 0, mgr);
 	free(raw);
-	return expanded;
+	return (expanded);
 }
 
-char *get_next_part(const char *input, int *i, int *error)
+static char	*get_next_part(const char *input, int *i, int *error,
+		t_env_manager *mgr)
 {
 	if (input[*i] == '"' || input[*i] == '\'')
-		return handle_quotes(input, i, error);
-	return handle_non_quoted_part(input, i, error);
+		return (handle_quotes(input, i, error, mgr));
+	return (handle_non_quoted_part(input, i, error, mgr));
 }
 
-t_token *mixed_word(const char *input, int *i, int *error)
+t_token	*mixed_word(const char *input, int *i, int *error, t_env_manager *mgr)
 {
-	char *word = ft_strdup("");
+	char	*word;
+	char	*part;
+	char	*tmp;
+
+	word = ft_strdup("");
 	if (!word)
 		return (*error = 1, NULL);
-
 	while (input[*i] && !ft_strchr(" \t\n|<>", input[*i]))
 	{
-		char *part = get_next_part(input, i, error);
+		part = get_next_part(input, i, error, mgr);
 		if (!part || *error)
 			return (free(word), NULL);
-		char *tmp = ft_strjoin(word, part);
+		tmp = ft_strjoin(word, part);
 		free(word);
 		free(part);
 		if (!tmp)
@@ -60,8 +67,7 @@ t_token *mixed_word(const char *input, int *i, int *error)
 	if (word[0] == '\0')
 	{
 		free(word);
-		return NULL;
+		return (NULL);
 	}
-	return create_new_token(TOKEN_WORD, word);
+	return (create_new_token(TOKEN_WORD, word));
 }
-// correct 2

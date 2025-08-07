@@ -36,7 +36,7 @@ void execute_child_process(t_command *cmd, t_env_manager *env_mgr)
     setup_child_signals();
     if (execute_redirections(cmd) != 0)
         exit(g_exit_status);
-    path = get_path(cmd->args[0]);
+    path = get_path(cmd->args[0], env_mgr);
     if (!path)
     {
         ft_putstr_fd("bash: ", 2);

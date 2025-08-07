@@ -3,124 +3,90 @@
 /*                                                        :::      ::::::::   */
 /*   expander.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: aschalh <aschalh@student.42.fr>            +#+  +:+       +#+        */
+/*   By: aschalh <marvin@42.fr>                     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/06/12 20:20:53 by aschalh           #+#    #+#             */
-/*   Updated: 2025/06/13 13:49:47 by aschalh          ###   ########.fr       */
+/*   Created: 2025/08/06 20:13:43 by aschalh           #+#    #+#             */
+/*   Updated: 2025/08/06 20:13:44 by aschalh          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-static t_env_manager *current_env_mgr = NULL; // new
-
-t_env_manager *get_env_manager(void)
-{
-	return current_env_mgr;
-}
-
-void set_env_manager(t_env_manager *new_mgr)
-{
-	current_env_mgr = new_mgr;
-}
-
-
-char *get_env(const char *name)
+char	*get_env(const char *name, t_env_manager *mgr)
 {
 	int		i;
 	size_t	len;
-	t_env_manager *mgr = get_env_manager();
 
 	if (!name || !mgr || !mgr->vars)
 		return (NULL);
-
 	len = ft_strlen(name);
 	i = 0;
 	while (mgr->vars[i])
 	{
-		if (!ft_strncmp(mgr->vars[i], name, len) && mgr->vars[i][len] == '=')
+		if (ft_strncmp(mgr->vars[i], name, len) == 0
+			&& mgr->vars[i][len] == '=')
 			return (mgr->vars[i] + len + 1);
 		i++;
 	}
 	return (NULL);
 }
 
-char *var_value(const char *str, int *var_len)
+int	get_var_name_len(const char *str)
 {
-	int i = 0;
-	char *name;
-	char *value;
-	char *result;
+	int	i;
 
+	i = 0;
 	while (str[i] && (ft_isalnum(str[i]) || str[i] == '_'))
 		i++;
-	*var_len = i;
-	if (i == 0)
-		return ft_strdup("");
-	name = ft_substr(str, 0, i);
-	if (!name)
-		return NULL;
-	value = get_env(name);
-	if (value)
-		result = ft_strdup(value);
-	else
-		result = ft_strdup("");
-
-	free(name);
-	return result;
+	return (i);
 }
 
-int append_string_safe(char *dest, int *j, const char *src, int max_size)
+static char	*add_char_to_result(char *result, char c)
 {
-	int i = 0;
-	while (src[i] && *j < max_size - 1)
-		dest[(*j)++] = src[i++];
-	return (src[i] == '\0'); // 1 if completely copied
-}
+	char	*char_str;
+	char	*new_result;
 
-static void expand_loop(const char *str, char *result, int *j, int max_size)
-{
-	int i = 0;
-
-	while (str[i])
+	char_str = malloc(2);
+	if (!char_str)
+		return (NULL);
+	char_str[0] = c;
+	char_str[1] = '\0';
+	new_result = ft_strjoin(result, char_str);
+	if (!new_result)
 	{
-		if (str[i] == '$')
+		free(char_str);
+		return (NULL);
+	}
+	free(result);
+	free(char_str);
+	return (new_result);
+}
+
+char	*expand_variable(const char *input, int no_expand, t_env_manager *mgr)
+{
+	char	*result;
+	char	*temp;
+	char	*expanded;
+	int		i;
+
+	if (!input)
+		return (ft_strdup(""));
+	if (no_expand)
+		return (ft_strdup(input));
+	result = ft_strdup("");
+	i = 0;
+	while (input[i])
+	{
+		if (input[i] == '$')
 		{
-			i++;
-			expand_dollar(str, &i, result, j, max_size);
+			expanded = handle_dollar(input, &i, mgr);
+			temp = ft_strjoin(result, expanded);
+			free(result);
+			free(expanded);
+			result = temp;
 		}
-		else if (*j < max_size - 1)
-			result[(*j)++] = str[i++];
 		else
-			break;
+			result = add_char_to_result(result, input[i++]);
 	}
+	return (result);
 }
-
-static int calculate_max_size(const char *str)
-{
-	int size = ft_strlen(str) * 2; // Plus reasonable estimate
-	return (size + 128);		   // Small buffer for expansions
-}
-
-char *expand_variable(char *str, int no_expand)
-{
-	char *result;
-	int max_size;
-	int j = 0;
-
-	if (no_expand || !str || str[0] == '\0')
-	{
-		if (!str)
-			return (ft_strdup(""));
-		return (ft_strdup(str));
-	}
-	max_size = calculate_max_size(str);
-	result = malloc(max_size);
-	if (!result)
-		return NULL;
-
-	expand_loop(str, result, &j, max_size);
-	result[j] = '\0';
-	return result;
-}
-// correct 4

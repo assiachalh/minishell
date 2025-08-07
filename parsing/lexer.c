@@ -3,36 +3,39 @@
 /*                                                        :::      ::::::::   */
 /*   lexer.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: aschalh <aschalh@student.42.fr>            +#+  +:+       +#+        */
+/*   By: aschalh <marvin@42.fr>                     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/06/12 20:21:36 by aschalh           #+#    #+#             */
-/*   Updated: 2025/06/13 13:13:12 by aschalh          ###   ########.fr       */
+/*   Created: 2025/08/06 20:15:37 by aschalh           #+#    #+#             */
+/*   Updated: 2025/08/06 20:16:10 by aschalh          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-t_token *create_new_token(t_type_token type, char *value)
+t_token	*create_new_token(t_type_token type, char *value)
 {
-	t_token *new_token = malloc(sizeof(t_token));
+	t_token	*new_token;
+
+	new_token = malloc(sizeof(t_token));
 	if (!new_token)
 	{
 		free(value);
-		return NULL;
+		return (NULL);
 	}
 	new_token->type = type;
 	new_token->value = value;
 	new_token->next = NULL;
-	return new_token;
+	return (new_token);
 }
 
-void skip_spaces(const char *input, int *i)
+void	skip_spaces(const char *input, int *i)
 {
 	while (input[*i] && ft_isspace(input[*i]))
 		(*i)++;
 }
 
-t_token *get_next_token(const char *input, int *i, int *error)
+t_token	*get_next_token(const char *input, int *i, int *error,
+		t_env_manager *mgr)
 {
 	if (input[*i] == '<' && input[*i + 1] == '<')
 		return (*i += 2, create_new_token(TOKEN_REDI_HEREDOC, ft_strdup("<<")));
@@ -45,25 +48,28 @@ t_token *get_next_token(const char *input, int *i, int *error)
 	else if (input[*i] == '>')
 		return ((*i)++, create_new_token(TOKEN_REDI_OUT, ft_strdup(">")));
 	else
-		return mixed_word(input, i, error);
+		return (mixed_word(input, i, error, mgr));
 }
 
-static t_token *process_tokens(const char *input, int *i, int *error)
+static t_token	*process_tokens(const char *input, int *i, int *error,
+		t_env_manager *mgr)
 {
-	t_token *head = NULL;
-	t_token *tail = NULL;
+	t_token	*head;
+	t_token	*tail;
+	t_token	*new_token;
 
+	head = NULL;
+	tail = NULL;
 	while (input[*i])
 	{
 		skip_spaces(input, i);
 		if (!input[*i])
-			break;
-
-		t_token *new_token = get_next_token(input, i, error);
+			break ;
+		new_token = get_next_token(input, i, error, mgr);
 		if (!new_token || *error)
 		{
 			free_tokens(head);
-			return NULL;
+			return (NULL);
 		}
 		if (!head)
 			head = new_token;
@@ -71,13 +77,15 @@ static t_token *process_tokens(const char *input, int *i, int *error)
 			tail->next = new_token;
 		tail = new_token;
 	}
-	return head;
+	return (head);
 }
 
-t_token *lexer(const char *input)
+t_token	*lexer(const char *input, t_env_manager *mgr)
 {
-	int i = 0;
-	int error = 0;
-	return process_tokens(input, &i, &error);
+	int	i;
+	int	error;
+
+	i = 0;
+	error = 0;
+	return (process_tokens(input, &i, &error, mgr));
 }
-// correct 1

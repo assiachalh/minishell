@@ -5,58 +5,46 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: aschalh <marvin@42.fr>                     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/06/12 20:20:32 by aschalh           #+#    #+#             */
-/*   Updated: 2025/06/12 20:20:36 by aschalh          ###   ########.fr       */
+/*   Created: 2025/08/06 20:12:56 by aschalh           #+#    #+#             */
+/*   Updated: 2025/08/06 20:13:12 by aschalh          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-static void expand_special_var(const char *input, int *i, char *result, int *j, int max_size)
+static char	*handle_env_variable(const char *input, int *pos,
+		t_env_manager *mgr)
 {
-	char *status_str;
+	char	*var_name;
+	char	*value;
+	int		len;
 
-	if (input[*i] == '?')
-	{
-		status_str = ft_itoa(g_exit_status);
-		if (status_str)
-		{
-			append_string_safe(result, j, status_str, max_size);
-			free(status_str);
-		}
-		(*i)++;
-	}
+	len = get_var_name_len(&input[*pos]);
+	var_name = ft_substr(input, *pos, len);
+	*pos += len;
+	value = get_env(var_name, mgr);
+	free(var_name);
+	if (value)
+		return (ft_strdup(value));
+	return (ft_strdup(""));
 }
 
-void expand_dollar(const char *input, int *i, char *result, int *j, int max_size)
+char	*handle_dollar(const char *input, int *pos, t_env_manager *mgr)
 {
-	char *value;
-	int var_len;
-
-	if (input[*i] == '\0')
+	(*pos)++;
+	if (!input[*pos])
+		return (ft_strdup("$"));
+	if (input[*pos] == '?')
 	{
-		if (*j < max_size - 1)
-			result[(*j)++] = '$';
-		return;
+		(*pos)++;
+		return (ft_itoa(g_exit_status));
 	}
-	if (input[*i] == '?')
-		expand_special_var(input, i, result, j, max_size);
-	else if (ft_isalpha(input[*i]) || input[*i] == '_')
+	if (input[*pos] == '0')
 	{
-		value = var_value(&input[*i], &var_len);
-		if (value)
-		{
-			append_string_safe(result, j, value, max_size);
-			free(value);
-		}
-		(*i) += var_len;
+		(*pos)++;
+		return (ft_strdup("minishell"));
 	}
-	else
-	{
-		if (*j < max_size - 1)
-			result[(*j)++] = '$';
-		if (*j < max_size - 1)
-			result[(*j)++] = input[(*i)++];
-	}
+	if (ft_isalpha(input[*pos]) || input[*pos] == '_')
+		return (handle_env_variable(input, pos, mgr));
+	return (ft_strdup("$"));
 }
-// correct 5

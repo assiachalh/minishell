@@ -3,10 +3,10 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: narah <narah@student.42.fr>                +#+  +:+       +#+         #
+#    By: aschalh <aschalh@student.42.fr>            +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/06/12 20:23:29 by aschalh           #+#    #+#              #
-#    Updated: 2025/08/04 03:07:05 by narah            ###   ########.fr        #
+#    Updated: 2025/08/04 18:24:17 by aschalh          ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -16,8 +16,6 @@ CFLAGS  = -Wall -Wextra -Werror -I. -fsanitize=address
 RM      = rm -f
 SRCS = \
 	main.c \
-	print_token.c \
-	print_args.c \
 	parsing/lexer.c \
 	parsing/expander.c \
 	parsing/handle_quotes_lexer.c \
@@ -26,28 +24,20 @@ SRCS = \
 	parsing/heredoc.c \
 	parsing/builtins.c \
 	parsing/command.c \
+	parsing/command1.c \
 	parsing/redirection.c \
+	parsing/redirection1.c \
 	parsing/pipeline.c \
+	parsing/pipeline1.c \
+	parsing/pipeline2.c \
 	parsing/syntax_error.c \
 	parsing/main_parsing.c \
 	./get_next_line/get_next_line.c \
-	utils/ft_atoi.c \
-	utils/ft_isalnum.c \
-	utils/ft_isalpha.c \
-	utils/ft_isdigit.c \
-	utils/ft_isspace.c \
 	utils/ft_itoa.c \
 	utils/ft_split.c \
-	utils/ft_strcat.c \
-	utils/ft_strchr.c \
-	utils/ft_strcmp.c \
-	utils/ft_strcpy.c \
-	utils/ft_strdup.c \
-	utils/ft_strjoin.c \
-	utils/ft_strlen.c \
-	utils/ft_strncmp.c \
-	utils/ft_substr.c \
-	utils/ft_strisspace.c \
+	utils/help1.c \
+	utils/help2.c \
+	utils/help3.c \
 	free/free.c \
 	execution/env_manager.c \
 	execution/env_manager_2.c \
