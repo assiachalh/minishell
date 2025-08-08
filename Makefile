@@ -3,10 +3,10 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: aschalh <aschalh@student.42.fr>            +#+  +:+       +#+         #
+#    By: narah <narah@student.42.fr>                +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/06/12 20:23:29 by aschalh           #+#    #+#              #
-#    Updated: 2025/08/04 18:24:17 by aschalh          ###   ########.fr        #
+#    Updated: 2025/08/08 18:20:36 by narah            ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -54,13 +54,14 @@ SRCS = \
 	execution/builtin_exec.c \
 	execution/reduraction.c \
 	execution/single_cmd.c \
+	execution/single_cmd_helpers.c \
 	execution/get_path.c \
 	execution/pipeline.c \
 	execution/pipeline_helpers.c \
 	execution/pipeline_helpers_2.c \
 	execution/heredoc.c \
 	execution/heredoc_helpers.c \
-	execution/signal.c \
+	#execution/signal.c \
 
 OBJS = $(SRCS:.c=.o)
 

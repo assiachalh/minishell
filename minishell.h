@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   minishell.h                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: aschalh <aschalh@student.42.fr>            +#+  +:+       +#+        */
+/*   By: narah <narah@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/12 20:23:44 by aschalh           #+#    #+#             */
-/*   Updated: 2025/08/06 21:25:41 by aschalh          ###   ########.fr       */
+/*   Updated: 2025/08/08 18:21:50 by narah            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -232,7 +232,7 @@ int							update_var_if_exists(t_env_manager *mgr, char *var,
 int							builtin_cd(t_command *cmd, t_env_manager *mgr);
 int							builtin_echo(t_command *cmd);
 int							builtin_pwd(void);
-int							builtin_env(t_env_manager *mgr);
+int 						builtin_env(t_command *cmd, t_env_manager *mgr);
 int							is_valid_numeric(const char *str);
 int							check_exit_overflow(int sign,
 								unsigned long long num, int digit);
@@ -275,6 +275,7 @@ int							execute_command(t_command *cmd,
 void						ft_putstr_fd(const char *s, int fd);
 int							execute_builtin_with_redirections(t_command *cmd,
 								t_env_manager *env_mgr);
+int 						execute_redirections_only(t_command *cmd);
 
 // get_path_exec
 char						*join_path(char *dir, char *cmd);

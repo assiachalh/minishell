@@ -15,47 +15,53 @@ int split_key_value(char *arg, char **key, char **value)
     if (!equal)
         return (0);
     if (equal != arg && *(equal - 1) == '+')
-        return 0;
+    {
+        print_export_error("+=");
+        return (-1);
+    }
     *equal = '\0';
     *key = arg;
     *value = equal + 1;
-
     if (!is_valid_identifier(*key))
     {
         *equal = '=';
-        return print_export_error(*key);
+        print_export_error(*key);
+        return (-1);
     }
     return (1);
 }
 
 
+
 int export_with_value(char *arg, t_env_manager *mgr)
 {
-	char *key;
-	char *value;
-	char *full;
+    char *key = NULL;
+    char *value = NULL;
+    char *full;
 
-	if (!split_key_value(arg, &key, &value))
-		return (1);
-	full = malloc(ft_strlen(key) + ft_strlen(value) + 2);
-	if (!full)
-	{
-		g_exit_status = 0;
-		return (0);
-	}
-	ft_strcpy(full, key);
-	ft_strcat(full, "=");
-	ft_strcat(full, value);
-	*value = '=';
-	if (!add_or_update_var(mgr, full))
-	{
-		free(full);
-		return (1);
-	}
-	free(full);
-	g_exit_status = 0;
-	return (0);
+    int ret = split_key_value(arg, &key, &value);
+    if (ret <= 0)
+        return (1);
+    full = malloc(ft_strlen(key) + ft_strlen(value) + 2);
+    if (!full)
+    {
+        g_exit_status = 1;
+        return (1);
+    }
+    ft_strcpy(full, key);
+    ft_strcat(full, "=");
+    ft_strcat(full, value);
+
+    if (!add_or_update_var(mgr, full))
+    {
+        free(full);
+        return (1);
+    }
+    free(full);
+    g_exit_status = 0;
+    return (0);
 }
+
 
 
 int export_only_key(char *arg, t_env_manager *mgr)

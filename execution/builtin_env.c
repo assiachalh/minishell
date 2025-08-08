@@ -1,10 +1,16 @@
 # include "minishell.h"
 
-int builtin_env(t_env_manager *mgr)
+int builtin_env(t_command *cmd, t_env_manager *mgr)
 {
-    int i;
-
-    i = 0;
+    if (cmd->args[1])
+    {
+        ft_putstr_fd("env: ", 2);
+        ft_putstr_fd(cmd->args[1], 2);
+        ft_putstr_fd(": No such file or directory\n", 2);
+        g_exit_status = 127;
+        return (127);
+    }
+    int i = 0;
     while (mgr->vars[i])
     {
         if (ft_strchr(mgr->vars[i], '='))

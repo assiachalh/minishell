@@ -12,7 +12,7 @@ int execute_builtin(t_command *cmd, t_env_manager *mgr)
     else if (ft_strcmp(cmd->args[0], "pwd") == 0)
         return builtin_pwd();
     else if (ft_strcmp(cmd->args[0], "env") == 0)
-        return builtin_env(mgr);
+        return builtin_env(cmd, mgr);
     else if (ft_strcmp(cmd->args[0], "export") == 0)
         return builtin_export(cmd, mgr);
     else if (ft_strcmp(cmd->args[0], "unset") == 0)

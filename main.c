@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: aschalh <aschalh@student.42.fr>            +#+  +:+       +#+        */
+/*   By: narah <narah@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/12 20:24:16 by aschalh           #+#    #+#             */
-/*   Updated: 2025/08/06 21:32:04 by aschalh          ###   ########.fr       */
+/*   Updated: 2025/08/07 23:08:48 by narah            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -64,7 +64,7 @@ void	main_loop(t_env_manager *mgr)
 
 	while (1)
 	{
-		setup_parent_signals();
+		//setup_parent_signals();
 		line = readline("minishell$ ");
 		if (!line)
 			exit_clean(mgr);

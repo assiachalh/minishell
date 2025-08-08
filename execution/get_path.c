@@ -41,19 +41,20 @@ char	*search_in_paths(char **paths, char *cmd)
 	return (NULL);
 }
 
-char	*get_path(char *cmd, t_env_manager *mgr)
+char *get_path(char *cmd, t_env_manager *mgr)
 {
-	char	*path_env;
-	char	**paths;
+    char *path_env;
+    char **paths;
 
-	if (!cmd || ft_strchr(cmd, '/'))
-		return (ft_strdup(cmd));
-	path_env = get_env("PATH", mgr);
-	if (!path_env)
-		return (NULL);
-	paths = ft_split(path_env, ':');
-	if (!paths)
-		return (NULL);
-	return (search_in_paths(paths, cmd));
+    if (!cmd)
+        return NULL;
+    if (ft_strchr(cmd, '/'))
+        return (ft_strdup(cmd));
+    path_env = get_env("PATH", mgr);
+    if (!path_env)
+        return (NULL);
+    paths = ft_split(path_env, ':');
+    if (!paths)
+        return (NULL);
+    return (search_in_paths(paths, cmd));
 }
-

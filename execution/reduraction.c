@@ -34,7 +34,6 @@ int handle_input_stream_redirection(t_redirection *redir)
     int fd = open(redir->filename, O_RDONLY);
     if (fd == -1)
     {
-        // This is where the error is reported
         report_redirection_error(redir->filename);
         g_exit_status = 1;
         return -1;
@@ -91,16 +90,16 @@ int execute_redirections(t_command *cmd)
 
     while (current)
     {
-        if (current->type == REDIR_INPUT)
-            last_input = current;
-        else
-        {
-            if (apply_redirection(current) != 0)
-                return -1;
-        }
-        current = current->next;
+    if (current->type == REDIR_INPUT || current->type == REDIR_HEREDOC)
+        last_input = current;
+    else
+    {
+        if (apply_redirection(current) != 0)
+            return (-1);
     }
-    if (last_input && handle_input_stream_redirection(last_input) != 0)
-        return -1;
-    return 0;
+    current = current->next;
+    }
+    if (last_input && apply_redirection(last_input) != 0)
+        return (-1);
+    return (0);
 }
