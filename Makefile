@@ -3,10 +3,10 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: narah <narah@student.42.fr>                +#+  +:+       +#+         #
+#    By: fahosni <fahosni@student.42.fr>            +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/06/12 20:23:29 by aschalh           #+#    #+#              #
-#    Updated: 2025/08/08 18:20:36 by narah            ###   ########.fr        #
+#    Updated: 2025/08/09 18:50:07 by fahosni          ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -61,7 +61,7 @@ SRCS = \
 	execution/pipeline_helpers_2.c \
 	execution/heredoc.c \
 	execution/heredoc_helpers.c \
-	#execution/signal.c \
+	execution/signal.c \
 
 OBJS = $(SRCS:.c=.o)
 

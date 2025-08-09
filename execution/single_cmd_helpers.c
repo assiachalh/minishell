@@ -33,13 +33,11 @@ void execute_child_process(t_command *cmd, t_env_manager *env_mgr)
 {
     char *path;
 
-    //setup_child_signals();
+    setup_child_signals();
     if (execute_redirections(cmd) != 0)
         exit(g_exit_status);
     if (!cmd->args || !cmd->args[0])
-    {
         exit (0);
-    }
     path = get_path(cmd->args[0], env_mgr);
     if (!path)
     {
@@ -62,25 +60,33 @@ void execute_child_process(t_command *cmd, t_env_manager *env_mgr)
 
 int handle_parent_wait(pid_t pid, int *status)
 {
-    if (waitpid(pid, status, 0) == -1)
+    while (1)
     {
-        perror("Minishell: waitpid error");
-        g_exit_status = 1;
-        return (1);
+        if (waitpid(pid, status, 0) == -1)
+        {
+            if (errno == EINTR)
+                continue;
+            perror("Minishell: waitpid error");
+            g_exit_status = 1;
+            return (1);
+        }
+        break;
     }
     if (WIFEXITED(*status))
-    {
         g_exit_status = WEXITSTATUS(*status);
-        return (g_exit_status);
-    }
     else if (WIFSIGNALED(*status))
-    {
         g_exit_status = WTERMSIG(*status) + 128;
-        return (g_exit_status);
-    }
-    g_exit_status = 0;
-    return (0);
+    else
+        g_exit_status = 0;
+    return (g_exit_status);
 }
+
+
+#include <termios.h>
+
+#include <signal.h>
+#include <unistd.h>
+#include <termios.h>
 
 int execute_external_command(t_command *cmd, t_env_manager *env_mgr)
 {
@@ -96,12 +102,26 @@ int execute_external_command(t_command *cmd, t_env_manager *env_mgr)
     }
     else if (pid == 0)
     {
+        setpgid(0, 0);
+        signal(SIGTTOU, SIG_IGN);
+        tcsetpgrp(STDIN_FILENO, getpid());
         execute_child_process(cmd, env_mgr);
         exit(1);
     }
     else
-        return (handle_parent_wait(pid, &status));
+    {
+        setpgid(pid, pid);
+        signal(SIGTTOU, SIG_IGN);
+        tcsetpgrp(STDIN_FILENO, pid);
+
+        handle_parent_wait(pid, &status);
+
+        tcsetpgrp(STDIN_FILENO, getpid());
+        signal(SIGTTOU, SIG_DFL); 
+        return (g_exit_status);
+    }
 }
+
 
 int execute_redirections_only(t_command *cmd)
 {
