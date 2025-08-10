@@ -285,15 +285,15 @@ char						*get_path(char *cmd, t_env_manager *mgr);
 // heredoc_exec
 void						cleanup_heredoc_files(int count);
 int							count_total_heredocs(t_command *cmd);
-int							handle_heredocs(t_command *cmd);
+int							handle_heredocs(t_command *cmd, t_env_manager *mgr);
 int							count_total_heredocs(t_command *cmd);
 int							process_heredoc_line(char *line, char *delimiter,
 								char **content);
-char						*read_heredoc_input(char *delimiter);
+char						*read_heredoc_input(char *delimiter, t_env_manager *mgr);
 int							write_heredoc_to_file(char *content, int id,
 								char **filename);
 int							process_single_heredoc(t_redirection *redir,
-								t_heredoc *h);
+								t_heredoc *h, t_env_manager *mgr);
 
 // pipeline_exec
 int							execute_single_pipeline_command(t_command *cmd,
@@ -316,5 +316,6 @@ int							execute_single_pipeline_command(t_command *cmd,
 // signals_exec
 void						setup_parent_signals(void);
 void						setup_child_signals(void);
+void                        setup_heredoc_signals(void);
 
 #endif
